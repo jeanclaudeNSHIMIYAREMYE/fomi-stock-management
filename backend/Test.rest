@@ -1,0 +1,121 @@
+### Obtenir un token JWT
+@baseUrl = http://localhost:8000
+@contentType = application/json
+
+###############################################################
+# AUTHENTIFICATION
+###############################################################
+
+### 1. Obtenir un token JWT
+# @name login
+POST {{baseUrl}}/api/token/
+Content-Type: {{contentType}}
+
+{
+    "email": "admin@gmail.com",
+    "password": "68claude"
+}
+
+###
+
+@accessToken = {{login.response.body.access}}
+@refreshToken = {{login.response.body.refresh}}
+
+###############################################################
+# UTILISATEUR CONNECTÉ
+###############################################################
+
+### 2. Mon profil
+GET {{baseUrl}}/api/users/auth/me/
+Authorization: Bearer {{accessToken}}
+
+###############################################################
+# USERS
+###############################################################
+
+### 3. Liste des utilisateurs
+GET {{baseUrl}}/api/users/
+Authorization: Bearer {{accessToken}}
+
+###
+
+### 4. Créer un utilisateur
+# @name createUser
+POST {{baseUrl}}/api/users/
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+    "email": "test@gmail.com",
+    "password": "test1234",
+    "first_name": "test",
+    "last_name": "testClaude",
+    "phone": "61000000",
+    "role": "ADMIN",
+    "is_active": true
+}
+
+###
+
+@userId = {{createUser.response.body.id}}
+
+###############################################################
+# DÉTAIL
+###############################################################
+
+### 5. Détail utilisateur
+GET {{baseUrl}}/api/users/1/
+Authorization: Bearer {{accessToken}}
+
+###############################################################
+# MODIFICATION
+###############################################################
+
+### 6. Modifier utilisateur
+PUT {{baseUrl}}/api/users/1/
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+    "email": "responsable@gmail.com",
+    "password": "password12345",
+    "first_name": "Jean Updated",
+    "last_name": "Claude",
+    "phone": "68503468",
+    "role": "RESPONSIBLE",
+    "is_active": true
+}
+
+###############################################################
+# MODIFICATION PARTIELLE
+###############################################################
+
+### 7. Modifier uniquement le téléphone
+PATCH {{baseUrl}}/api/users/{{userId}}/
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+    "phone": "69999999"
+}
+
+###############################################################
+# DÉSACTIVATION (Soft Delete)
+###############################################################
+
+### 8. Désactiver un utilisateur
+DELETE {{baseUrl}}/api/users/{{userId}}/
+Authorization: Bearer {{accessToken}}
+
+###############################################################
+# RAFRAÎCHIR LE TOKEN
+###############################################################
+
+### 9. Refresh Token
+POST {{baseUrl}}/api/token/refresh/
+Content-Type: {{contentType}}
+
+{
+    "refresh": "{{refreshToken}}"
+}
+
