@@ -56,7 +56,8 @@ const pulse = keyframes`
 `;
 
 const notificationPulse = keyframes`
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
 
@@ -66,7 +67,8 @@ const notificationPulse = keyframes`
 `;
 
 const glow = keyframes`
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.5;
   }
 
@@ -82,6 +84,7 @@ const glow = keyframes`
 
 const SidebarContainer = styled.nav`
   position: fixed;
+
   top: 0;
   left: 0;
 
@@ -103,7 +106,8 @@ const SidebarContainer = styled.nav`
 
   color: #e5e7eb;
 
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-right:
+    1px solid rgba(255, 255, 255, 0.06);
 
   box-shadow:
     8px 0 30px rgba(0, 0, 0, 0.18);
@@ -126,7 +130,8 @@ const SidebarContainer = styled.nav`
     width: 280px;
     height: 280px;
 
-    background: rgba(59, 130, 246, 0.12);
+    background:
+      rgba(59, 130, 246, 0.12);
 
     filter: blur(70px);
 
@@ -134,7 +139,11 @@ const SidebarContainer = styled.nav`
 
     pointer-events: none;
 
-    animation: ${glow} 5s ease-in-out infinite;
+    animation:
+      ${glow}
+      5s
+      ease-in-out
+      infinite;
   }
 `;
 
@@ -149,20 +158,31 @@ const SidebarHeader = styled.div`
   padding: 14px 16px;
 
   display: flex;
+
   align-items: center;
 
   justify-content: ${({ $isOpen }) =>
-    $isOpen ? 'space-between' : 'center'};
+    $isOpen
+      ? 'space-between'
+      : 'center'};
 
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom:
+    1px solid
+    rgba(255, 255, 255, 0.07);
 
   position: relative;
 
   z-index: 2;
 `;
 
+
+// ======================================================
+// LOGO CONTAINER
+// ======================================================
+
 const LogoContainer = styled.div`
   display: flex;
+
   align-items: center;
 
   gap: 11px;
@@ -170,44 +190,86 @@ const LogoContainer = styled.div`
   overflow: hidden;
 `;
 
+
+// ======================================================
+// LOGO FOMI
+// ======================================================
+
 const LogoIcon = styled.div`
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
 
   flex-shrink: 0;
 
   display: flex;
+
   align-items: center;
   justify-content: center;
 
   border-radius: 11px;
 
-  background:
-    linear-gradient(
-      135deg,
-      #3b82f6,
-      #6366f1,
-      #8b5cf6
-    );
+  background: #ffffff;
 
-  color: white;
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.15);
+
+  overflow: hidden;
 
   box-shadow:
-    0 8px 20px rgba(59, 130, 246, 0.3);
+    0 6px 18px
+    rgba(0, 0, 0, 0.25);
 
-  animation: ${pulse} 3s infinite;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+
+  img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    transition:
+      transform 0.3s ease;
+  }
+
+  &:hover {
+    transform:
+      translateY(-2px)
+      scale(1.03);
+
+    box-shadow:
+      0 9px 24px
+      rgba(59, 130, 246, 0.30);
+
+    img {
+      transform: scale(1.06);
+    }
+  }
 `;
+
+
+// ======================================================
+// LOGO TEXT
+// ======================================================
 
 const LogoText = styled.div`
   display: ${({ $isOpen }) =>
     $isOpen ? 'block' : 'none'};
 
-  animation: ${slideIn} 0.3s ease;
+  animation:
+    ${slideIn}
+    0.3s
+    ease;
 
   white-space: nowrap;
 
   .title {
     font-size: 19px;
+
     font-weight: 800;
 
     letter-spacing: -0.5px;
@@ -223,6 +285,7 @@ const LogoText = styled.div`
         );
 
       -webkit-background-clip: text;
+
       -webkit-text-fill-color: transparent;
     }
   }
@@ -252,14 +315,18 @@ const ToggleButton = styled.button`
   height: 32px;
 
   display: flex;
+
   align-items: center;
   justify-content: center;
 
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.08);
 
   border-radius: 8px;
 
-  background: rgba(255, 255, 255, 0.04);
+  background:
+    rgba(255, 255, 255, 0.04);
 
   color: #94a3b8;
 
@@ -268,11 +335,13 @@ const ToggleButton = styled.button`
   transition: all 0.25s ease;
 
   &:hover {
-    background: rgba(59, 130, 246, 0.15);
+    background:
+      rgba(59, 130, 246, 0.15);
 
     color: #60a5fa;
 
-    border-color: rgba(59, 130, 246, 0.25);
+    border-color:
+      rgba(59, 130, 246, 0.25);
 
     transform: scale(1.05);
   }
@@ -335,6 +404,11 @@ const NavList = styled.ul`
   }
 `;
 
+
+// ======================================================
+// NAV SECTION
+// ======================================================
+
 const NavSection = styled.div`
   padding: 13px 12px 7px;
 
@@ -351,8 +425,16 @@ const NavSection = styled.div`
   display: ${({ $isOpen }) =>
     $isOpen ? 'block' : 'none'};
 
-  animation: ${slideIn} 0.3s ease;
+  animation:
+    ${slideIn}
+    0.3s
+    ease;
 `;
+
+
+// ======================================================
+// NAV ITEM
+// ======================================================
 
 const NavItem = styled.li`
   margin: 3px 0;
@@ -371,10 +453,14 @@ const NavLinkStyled = styled(NavLink)`
   align-items: center;
 
   justify-content: ${({ $isOpen }) =>
-    $isOpen ? 'flex-start' : 'center'};
+    $isOpen
+      ? 'flex-start'
+      : 'center'};
 
   gap: ${({ $isOpen }) =>
-    $isOpen ? '13px' : '0'};
+    $isOpen
+      ? '13px'
+      : '0'};
 
   min-height: 45px;
 
@@ -398,13 +484,16 @@ const NavLinkStyled = styled(NavLink)`
   overflow: visible;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.055);
+    background:
+      rgba(255, 255, 255, 0.055);
 
     color: #f8fafc;
 
-    transform: translateX(
-      ${({ $isOpen }) => ($isOpen ? '3px' : '0')}
-    );
+    transform:
+      translateX(
+        ${({ $isOpen }) =>
+          $isOpen ? '3px' : '0'}
+      );
   }
 
   &.active {
@@ -435,7 +524,8 @@ const NavLinkStyled = styled(NavLink)`
 
     height: calc(100% - 16px);
 
-    border-radius: 0 5px 5px 0;
+    border-radius:
+      0 5px 5px 0;
 
     background:
       linear-gradient(
@@ -463,6 +553,7 @@ const NavLinkStyled = styled(NavLink)`
 
 const NavIcon = styled.span`
   width: 24px;
+
   min-width: 24px;
 
   height: 24px;
@@ -486,13 +577,23 @@ const NavIcon = styled.span`
   }
 `;
 
+
+// ======================================================
+// NAV LABEL
+// ======================================================
+
 const NavLabel = styled.span`
   display: ${({ $isOpen }) =>
-    $isOpen ? 'inline' : 'none'};
+    $isOpen
+      ? 'inline'
+      : 'none'};
 
   white-space: nowrap;
 
-  animation: ${slideIn} 0.25s ease;
+  animation:
+    ${slideIn}
+    0.25s
+    ease;
 `;
 
 
@@ -502,6 +603,7 @@ const NavLabel = styled.span`
 
 const NavBadge = styled.span`
   min-width: 19px;
+
   height: 19px;
 
   padding: 0 5px;
@@ -509,9 +611,12 @@ const NavBadge = styled.span`
   margin-left: auto;
 
   display: ${({ $isOpen }) =>
-    $isOpen ? 'flex' : 'none'};
+    $isOpen
+      ? 'flex'
+      : 'none'};
 
   align-items: center;
+
   justify-content: center;
 
   border-radius: 20px;
@@ -534,7 +639,10 @@ const NavBadge = styled.span`
     rgba(239, 68, 68, 0.35);
 
   animation:
-    ${notificationPulse} 2s ease-in-out infinite;
+    ${notificationPulse}
+    2s
+    ease-in-out
+    infinite;
 `;
 
 
@@ -601,6 +709,7 @@ const Tooltip = styled.div`
       rotate(45deg);
 
     width: 9px;
+
     height: 9px;
 
     background: #1e293b;
@@ -641,6 +750,11 @@ const SidebarFooter = styled.div`
     rgba(2, 6, 23, 0.35);
 `;
 
+
+// ======================================================
+// LOGOUT
+// ======================================================
+
 const LogoutLink = styled(NavLinkStyled)`
   color: #94a3b8;
 
@@ -668,12 +782,18 @@ const Sidebar = ({
 
   const navigate = useNavigate();
 
-  const { user, logout } = useAuth();
+  const {
+    user,
+    logout
+  } = useAuth();
 
-  const isAdmin = user?.role === 'ADMIN' || user?.is_superuser;
+  const isAdmin =
+    user?.role === 'ADMIN' ||
+    user?.is_superuser;
 
-  const { unreadCount } =
-    useNotification();
+  const {
+    unreadCount
+  } = useNotification();
 
 
   // ====================================================
@@ -681,6 +801,10 @@ const Sidebar = ({
   // ====================================================
 
   const navSections = [
+
+    // ==================================================
+    // MENU PRINCIPAL
+    // ==================================================
 
     {
       title: 'Menu principal',
@@ -693,6 +817,11 @@ const Sidebar = ({
         }
       ]
     },
+
+
+    // ==================================================
+    // PRODUITS
+    // ==================================================
 
     {
       title: 'Gestion des produits',
@@ -724,6 +853,11 @@ const Sidebar = ({
       ]
     },
 
+
+    // ==================================================
+    // ORGANISATION
+    // ==================================================
+
     {
       title: 'Organisation',
 
@@ -736,16 +870,32 @@ const Sidebar = ({
       ]
     },
 
-    ...(isAdmin ? [{
-      title: 'Administration',
-      items: [
-        {
-          path: '/users',
-          icon: Users,
-          label: 'Utilisateurs'
-        }
-      ]
-    }] : []),
+
+    // ==================================================
+    // ADMINISTRATION
+    // Seulement ADMIN
+    // ==================================================
+
+    ...(isAdmin
+      ? [
+          {
+            title: 'Administration',
+
+            items: [
+              {
+                path: '/users',
+                icon: Users,
+                label: 'Utilisateurs'
+              }
+            ]
+          }
+        ]
+      : []),
+
+
+    // ==================================================
+    // STOCK
+    // ==================================================
 
     {
       title: 'Gestion du stock',
@@ -771,6 +921,11 @@ const Sidebar = ({
       ]
     },
 
+
+    // ==================================================
+    // RAPPORTS
+    // ==================================================
+
     {
       title: 'Analyse & rapports',
 
@@ -791,12 +946,11 @@ const Sidebar = ({
           path: '/notifications',
           icon: Bell,
           label: 'Notifications',
-          badge: unreadCount
-        },
 
+          badge: unreadCount
+        }
       ]
     }
-
   ];
 
 
@@ -818,19 +972,41 @@ const Sidebar = ({
 
   return (
 
-    <SidebarContainer $isOpen={isOpen}>
+    <SidebarContainer
+      $isOpen={isOpen}
+    >
 
-      {/* HEADER */}
+      {/* =================================================
+          HEADER
+      ================================================= */}
 
-      <SidebarHeader $isOpen={isOpen}>
+      <SidebarHeader
+        $isOpen={isOpen}
+      >
 
         <LogoContainer>
 
+          {/* =================================================
+              LOGO FOMI
+          ================================================= */}
+
           <LogoIcon>
-            <Package size={21} />
+
+            <img
+              src="/fomi.jpg"
+              alt="Logo FOMI"
+            />
+
           </LogoIcon>
 
-          <LogoText $isOpen={isOpen}>
+
+          {/* =================================================
+              TEXTE
+          ================================================= */}
+
+          <LogoText
+            $isOpen={isOpen}
+          >
 
             <div className="title">
               <span>FOMI</span>
@@ -845,6 +1021,10 @@ const Sidebar = ({
         </LogoContainer>
 
 
+        {/* =================================================
+            TOGGLE
+        ================================================= */}
+
         <ToggleButton
           onClick={toggleSidebar}
           aria-label={
@@ -855,8 +1035,16 @@ const Sidebar = ({
         >
 
           {isOpen
-            ? <ChevronLeft size={18} />
-            : <ChevronRight size={18} />
+            ? (
+              <ChevronLeft
+                size={18}
+              />
+            )
+            : (
+              <ChevronRight
+                size={18}
+              />
+            )
           }
 
         </ToggleButton>
@@ -864,78 +1052,108 @@ const Sidebar = ({
       </SidebarHeader>
 
 
-      {/* NAVIGATION */}
+      {/* =================================================
+          NAVIGATION
+      ================================================= */}
 
       <NavList>
 
         {navSections.map(
-          (section, sectionIndex) => (
+          (section) => (
 
             <React.Fragment
               key={section.title}
             >
 
-              <NavSection $isOpen={isOpen}>
+              {/* Section */}
+
+              <NavSection
+                $isOpen={isOpen}
+              >
                 {section.title}
               </NavSection>
 
 
-              {section.items.map(item => {
+              {/* Items */}
 
-                const Icon = item.icon;
+              {section.items.map(
+                (item) => {
 
-                return (
+                  const Icon =
+                    item.icon;
 
-                  <NavItem key={item.path}>
+                  return (
 
-                    <NavLinkStyled
-                      to={item.path}
-                      $isOpen={isOpen}
+                    <NavItem
+                      key={item.path}
                     >
 
-                      <NavIcon className="nav-icon">
+                      <NavLinkStyled
+                        to={item.path}
+                        $isOpen={isOpen}
+                      >
 
-                        <Icon size={19} />
+                        {/* Icon */}
 
-                      </NavIcon>
+                        <NavIcon
+                          className="nav-icon"
+                        >
 
+                          <Icon
+                            size={19}
+                          />
 
-                      <NavLabel $isOpen={isOpen}>
-
-                        {item.label}
-
-                      </NavLabel>
-
-
-                      {item.badge > 0 && (
-
-                        <NavBadge $isOpen={isOpen}>
-
-                          {item.badge > 99
-                            ? '99+'
-                            : item.badge
-                          }
-
-                        </NavBadge>
-
-                      )}
+                        </NavIcon>
 
 
-                      {!isOpen && (
+                        {/* Label */}
 
-                        <Tooltip>
+                        <NavLabel
+                          $isOpen={isOpen}
+                        >
+
                           {item.label}
-                        </Tooltip>
 
-                      )}
+                        </NavLabel>
 
-                    </NavLinkStyled>
 
-                  </NavItem>
+                        {/* Badge */}
 
-                );
+                        {item.badge > 0 && (
 
-              })}
+                          <NavBadge
+                            $isOpen={isOpen}
+                          >
+
+                            {item.badge > 99
+                              ? '99+'
+                              : item.badge
+                            }
+
+                          </NavBadge>
+
+                        )}
+
+
+                        {/* Tooltip */}
+
+                        {!isOpen && (
+
+                          <Tooltip>
+
+                            {item.label}
+
+                          </Tooltip>
+
+                        )}
+
+                      </NavLinkStyled>
+
+                    </NavItem>
+
+                  );
+                }
+              )}
 
             </React.Fragment>
 
@@ -945,7 +1163,9 @@ const Sidebar = ({
       </NavList>
 
 
-      {/* FOOTER */}
+      {/* =================================================
+          FOOTER
+      ================================================= */}
 
       <SidebarFooter>
 
@@ -961,14 +1181,20 @@ const Sidebar = ({
           }}
         >
 
-          <NavIcon className="nav-icon">
+          <NavIcon
+            className="nav-icon"
+          >
 
-            <LogOut size={19} />
+            <LogOut
+              size={19}
+            />
 
           </NavIcon>
 
 
-          <NavLabel $isOpen={isOpen}>
+          <NavLabel
+            $isOpen={isOpen}
+          >
 
             Déconnexion
 

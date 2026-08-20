@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
+
 import {
   Menu,
   Bell,
@@ -8,9 +9,7 @@ import {
   LogOut,
   Settings,
   ChevronDown,
-  Search,
-  Package,
-  X
+  Search
 } from 'lucide-react';
 
 import { useAuth } from '../../../context/AuthContext';
@@ -25,6 +24,7 @@ const fadeIn = keyframes`
     opacity: 0;
     transform: translateY(-8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -36,6 +36,7 @@ const slideDown = keyframes`
     opacity: 0;
     transform: translateY(-10px) scale(0.97);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -57,7 +58,8 @@ const pulse = keyframes`
 `;
 
 const bellRing = keyframes`
-  0%, 100% {
+  0%,
+  100% {
     transform: rotate(0);
   }
 
@@ -78,18 +80,9 @@ const bellRing = keyframes`
   }
 `;
 
-const shimmer = keyframes`
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
-`;
-
 const avatarGlow = keyframes`
-  0%, 100% {
+  0%,
+  100% {
     box-shadow:
       0 0 0 2px rgba(59, 130, 246, 0.12),
       0 5px 15px rgba(59, 130, 246, 0.15);
@@ -150,7 +143,7 @@ const HeaderContainer = styled.header`
       0 2px 5px rgba(15, 23, 42, 0.04);
   }
 
-  /* petite ligne décorative */
+  /* Petite ligne décorative */
   &::before {
     content: '';
 
@@ -164,12 +157,13 @@ const HeaderContainer = styled.header`
 
     border-radius: 0 0 5px 5px;
 
-    background: linear-gradient(
-      90deg,
-      #2563eb,
-      #7c3aed,
-      #06b6d4
-    );
+    background:
+      linear-gradient(
+        90deg,
+        #2563eb,
+        #7c3aed,
+        #06b6d4
+      );
   }
 
   @media (max-width: 768px) {
@@ -246,9 +240,13 @@ const Brand = styled.div`
   min-width: 0;
 `;
 
+/* =========================================================
+   LOGO FOMI
+========================================================= */
+
 const BrandIcon = styled.div`
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
 
   flex-shrink: 0;
 
@@ -256,27 +254,43 @@ const BrandIcon = styled.div`
   align-items: center;
   justify-content: center;
 
-  border-radius: 11px;
+  border-radius: 12px;
 
-  background: linear-gradient(
-    135deg,
-    #2563eb,
-    #4f46e5
-  );
+  background: #ffffff;
 
-  color: white;
+  overflow: hidden;
+
+  border: 1px solid #e2e8f0;
 
   box-shadow:
-    0 6px 16px rgba(37, 99, 235, 0.25);
+    0 5px 15px rgba(15, 23, 42, 0.10);
 
-  animation: ${pulse} 3s infinite;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 
-  svg {
-    transition: transform 0.3s ease;
+  img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    transition:
+      transform 0.3s ease,
+      filter 0.3s ease;
   }
 
-  &:hover svg {
-    transform: rotate(-8deg) scale(1.1);
+  &:hover {
+    transform: translateY(-2px) scale(1.03);
+
+    box-shadow:
+      0 8px 20px rgba(15, 23, 42, 0.15);
+
+    img {
+      transform: scale(1.06);
+    }
   }
 
   @media (max-width: 600px) {
@@ -360,6 +374,7 @@ const SearchWrapper = styled.div`
 
 const SearchIcon = styled(Search)`
   position: absolute;
+
   left: 12px;
 
   color: #94a3b8;
@@ -377,6 +392,7 @@ const SearchInput = styled.input`
   padding: 0 14px 0 38px;
 
   border: 1px solid #e2e8f0;
+
   border-radius: 10px;
 
   background: #f8fafc;
@@ -400,10 +416,6 @@ const SearchInput = styled.input`
 
     box-shadow:
       0 0 0 3px rgba(59, 130, 246, 0.1);
-
-    & + svg {
-      color: #2563eb;
-    }
   }
 `;
 
@@ -422,6 +434,7 @@ const IconButton = styled.button`
   justify-content: center;
 
   border: 1px solid #e2e8f0;
+
   border-radius: 10px;
 
   background: #ffffff;
@@ -470,21 +483,24 @@ const Badge = styled.span`
   align-items: center;
   justify-content: center;
 
-  background: linear-gradient(
-    135deg,
-    #ef4444,
-    #dc2626
-  );
+  background:
+    linear-gradient(
+      135deg,
+      #ef4444,
+      #dc2626
+    );
 
   color: white;
 
   border: 2px solid white;
+
   border-radius: 999px;
 
   font-size: 9px;
   font-weight: 800;
 
-  box-shadow: 0 3px 8px rgba(239, 68, 68, 0.3);
+  box-shadow:
+    0 3px 8px rgba(239, 68, 68, 0.3);
 
   animation: ${pulse} 2s infinite;
 `;
@@ -507,6 +523,7 @@ const UserButton = styled.button`
   padding: 4px 9px 4px 5px;
 
   border: 1px solid #e2e8f0;
+
   border-radius: 12px;
 
   background: white;
@@ -517,6 +534,7 @@ const UserButton = styled.button`
 
   &:hover {
     background: #f8fafc;
+
     border-color: #cbd5e1;
 
     transform: translateY(-1px);
@@ -551,15 +569,17 @@ const UserAvatar = styled.div`
 
   flex-shrink: 0;
 
-  background: linear-gradient(
-    135deg,
-    #2563eb,
-    #7c3aed
-  );
+  background:
+    linear-gradient(
+      135deg,
+      #2563eb,
+      #7c3aed
+    );
 
   color: white;
 
   font-size: 13px;
+
   font-weight: 800;
 
   text-transform: uppercase;
@@ -590,12 +610,15 @@ const UserName = styled.span`
   max-width: 110px;
 
   overflow: hidden;
+
   text-overflow: ellipsis;
+
   white-space: nowrap;
 
   color: #1e293b;
 
   font-size: 13px;
+
   font-weight: 700;
 `;
 
@@ -605,6 +628,7 @@ const UserRole = styled.span`
   color: #94a3b8;
 
   font-size: 10px;
+
   font-weight: 500;
 `;
 
@@ -616,6 +640,7 @@ const Dropdown = styled.div`
   position: absolute;
 
   top: calc(100% + 10px);
+
   right: 0;
 
   width: 210px;
@@ -625,6 +650,7 @@ const Dropdown = styled.div`
   background: white;
 
   border: 1px solid #e2e8f0;
+
   border-radius: 13px;
 
   box-shadow:
@@ -666,6 +692,7 @@ const DropdownItem = styled.button`
   width: 100%;
 
   display: flex;
+
   align-items: center;
 
   gap: 10px;
@@ -673,6 +700,7 @@ const DropdownItem = styled.button`
   padding: 10px;
 
   border: none;
+
   border-radius: 9px;
 
   background: transparent;
@@ -700,6 +728,7 @@ const DropdownItem = styled.button`
 
     svg {
       color: #2563eb;
+
       transform: translateX(2px);
     }
   }
@@ -709,6 +738,7 @@ const DropdownItem = styled.button`
 
     &:hover {
       background: #fef2f2;
+
       color: #b91c1c;
 
       svg {
@@ -722,39 +752,77 @@ const DropdownItem = styled.button`
    HEADER COMPONENT
 ========================================================= */
 
-const Header = ({ toggleSidebar, pageTitle }) => {
+const Header = ({
+  toggleSidebar,
+  pageTitle
+}) => {
+
   const navigate = useNavigate();
 
-  const { user, logout } = useAuth();
-  const { unreadCount } = useNotification();
+  const {
+    user,
+    logout
+  } = useAuth();
+
+  const {
+    unreadCount
+  } = useNotification();
 
   const [showMenu, setShowMenu] = useState(false);
 
-  /* Initiales */
+  /* =======================================================
+     INITIALS
+  ======================================================= */
+
   const getInitials = () => {
-    if (user?.first_name && user?.last_name) {
-      return `${user.first_name[0]}${user.last_name[0]}`.toUpperCase();
+
+    if (
+      user?.first_name &&
+      user?.last_name
+    ) {
+      return `${user.first_name[0]}${user.last_name[0]}`
+        .toUpperCase();
     }
 
     if (user?.first_name) {
-      return user.first_name[0].toUpperCase();
+      return user.first_name[0]
+        .toUpperCase();
     }
 
-    return user?.email?.[0]?.toUpperCase() || '?';
+    return (
+      user?.email?.[0]?.toUpperCase() ||
+      '?'
+    );
   };
 
-  /* Nom */
+  /* =======================================================
+     NOM COMPLET
+  ======================================================= */
+
   const getFullName = () => {
-    if (user?.first_name && user?.last_name) {
+
+    if (
+      user?.first_name &&
+      user?.last_name
+    ) {
       return `${user.first_name} ${user.last_name}`;
     }
 
-    return user?.first_name || user?.email || 'Utilisateur';
+    return (
+      user?.first_name ||
+      user?.email ||
+      'Utilisateur'
+    );
   };
 
-  /* Rôle */
+  /* =======================================================
+     ROLE
+  ======================================================= */
+
   const getRoleLabel = () => {
+
     switch (user?.role) {
+
       case 'ADMIN':
         return 'Administrateur';
 
@@ -772,10 +840,16 @@ const Header = ({ toggleSidebar, pageTitle }) => {
     }
   };
 
-  /* Logout */
+  /* =======================================================
+     LOGOUT
+  ======================================================= */
+
   const handleLogout = () => {
+
     setShowMenu(false);
+
     logout();
+
     navigate('/login');
   };
 
@@ -795,16 +869,26 @@ const Header = ({ toggleSidebar, pageTitle }) => {
           <Menu size={20} />
         </ToggleButton>
 
+        {/* =================================================
+            BRAND FOMI
+        ================================================= */}
+
         <Brand>
 
           <BrandIcon>
-            <Package size={20} />
+
+            <img
+              src="/fomi.jpg"
+              alt="Logo FOMI"
+            />
+
           </BrandIcon>
 
           <TitleWrapper>
 
             <PageTitle>
-              {pageTitle || 'FOMI - Gestion de Stock'}
+              {pageTitle ||
+                'FOMI - Gestion de Stock'}
             </PageTitle>
 
             <PageSubtitle>
@@ -824,9 +908,12 @@ const Header = ({ toggleSidebar, pageTitle }) => {
 
       <HeaderRight>
 
-        {/* Recherche */}
+        {/* =================================================
+            RECHERCHE
+        ================================================= */}
 
         <SearchWrapper>
+
           <SearchInput
             type="search"
             placeholder="Rechercher..."
@@ -834,31 +921,44 @@ const Header = ({ toggleSidebar, pageTitle }) => {
           />
 
           <SearchIcon size={17} />
+
         </SearchWrapper>
 
 
-        {/* Notifications */}
+        {/* =================================================
+            NOTIFICATIONS
+        ================================================= */}
 
         <IconButton
-          onClick={() => navigate('/notifications')}
+          onClick={() =>
+            navigate('/notifications')
+          }
           aria-label="Notifications"
         >
+
           <Bell size={19} />
 
           {unreadCount > 0 && (
             <Badge>
-              {unreadCount > 99 ? '99+' : unreadCount}
+              {unreadCount > 99
+                ? '99+'
+                : unreadCount}
             </Badge>
           )}
+
         </IconButton>
 
 
-        {/* User */}
+        {/* =================================================
+            USER
+        ================================================= */}
 
         <UserMenu>
 
           <UserButton
-            onClick={() => setShowMenu(prev => !prev)}
+            onClick={() =>
+              setShowMenu(prev => !prev)
+            }
             aria-expanded={showMenu}
           >
 
@@ -867,6 +967,7 @@ const Header = ({ toggleSidebar, pageTitle }) => {
             </UserAvatar>
 
             <UserDetails>
+
               <UserName>
                 {getFullName()}
               </UserName>
@@ -874,6 +975,7 @@ const Header = ({ toggleSidebar, pageTitle }) => {
               <UserRole>
                 {getRoleLabel()}
               </UserRole>
+
             </UserDetails>
 
             <ChevronDown
@@ -884,50 +986,90 @@ const Header = ({ toggleSidebar, pageTitle }) => {
                 transform: showMenu
                   ? 'rotate(180deg)'
                   : 'rotate(0deg)',
-                transition: 'transform 0.25s ease'
+                transition:
+                  'transform 0.25s ease'
               }}
             />
 
           </UserButton>
 
 
-          {/* Dropdown */}
+          {/* =================================================
+              DROPDOWN
+          ================================================= */}
 
           {showMenu && (
 
             <Dropdown>
 
               <DropdownHeader>
-                <strong>{getFullName()}</strong>
-                <span>{getRoleLabel()}</span>
+
+                <strong>
+                  {getFullName()}
+                </strong>
+
+                <span>
+                  {getRoleLabel()}
+                </span>
+
               </DropdownHeader>
 
-              <DropdownItem
-                onClick={() => {
-                  setShowMenu(false);
-                  navigate('/profile');
-                }}
-              >
-                <User size={16} />
-                Mon profil
-              </DropdownItem>
+
+              {/* =================================================
+                  PROFIL
+              ================================================= */}
 
               <DropdownItem
                 onClick={() => {
+
                   setShowMenu(false);
-                  navigate('/settings');
+
+                  navigate('/profile');
+
                 }}
               >
-                <Settings size={16} />
-                Paramètres
+
+                <User size={16} />
+
+                Mon profil
+
               </DropdownItem>
+
+
+              {/* =================================================
+                  PARAMETRES
+              ================================================= */}
+
+              <DropdownItem
+                onClick={() => {
+
+                  setShowMenu(false);
+
+                  navigate('/settings');
+
+                }}
+              >
+
+                <Settings size={16} />
+
+                Paramètres
+
+              </DropdownItem>
+
+
+              {/* =================================================
+                  LOGOUT
+              ================================================= */}
 
               <DropdownItem
                 className="logout"
                 onClick={handleLogout}
               >
+
                 <LogOut size={16} />
+
                 Déconnexion
+
               </DropdownItem>
 
             </Dropdown>

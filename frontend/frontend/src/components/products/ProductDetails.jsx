@@ -1278,7 +1278,7 @@ const ProductDetails = () => {
                       )
                     : '0'}{' '}
 
-                  FCFA
+                  Fbu
 
                 </div>
 

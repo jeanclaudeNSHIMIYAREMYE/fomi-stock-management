@@ -1,36 +1,24 @@
 from rest_framework.permissions import SAFE_METHODS
 
-from common.permissions import (
-    IsAuthenticatedOrReadOnly,
-)
+from common.permissions import IsAuthenticatedOrReadOnly
 
 
-class IsAdminOrReadOnly(
-    IsAuthenticatedOrReadOnly
-):
+class IsAdminOrReadOnly(IsAuthenticatedOrReadOnly):
     """
-    Lecture :
-    tout le monde.
+    Lecture : publique.
 
     Écriture :
-    administrateurs uniquement.
+    administrateurs ET magasiniers uniquement.
     """
 
-    def has_permission(
-        self,
-        request,
-        view,
-    ):
+    WRITE_ROLES = {"ADMIN", "STOREKEEPER"}
 
+    def has_permission(self, request, view):
         if request.method in SAFE_METHODS:
             return True
 
-        return (
+        return bool(
             request.user
             and request.user.is_authenticated
-            and getattr(
-                request.user,
-                "role",
-                None,
-            ) == "ADMIN"
+            and getattr(request.user, "role", None) in self.WRITE_ROLES
         )
