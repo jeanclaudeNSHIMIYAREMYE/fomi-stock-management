@@ -1,0 +1,418 @@
+### ============================================================
+### FOMI STOCK MANAGEMENT - API PRODUITS
+### ============================================================
+
+
+### ============================================================
+### VARIABLES
+### ============================================================
+
+@baseUrl = http://127.0.0.1:8000/api
+
+
+### ============================================================
+### 1. AUTHENTIFICATION - LOGIN
+### ============================================================
+
+# @name login
+POST {{baseUrl}}/users/login/
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "admin@gmail.com",
+  "password": "68claude"
+}
+
+
+### ============================================================
+### 2. STOCKER AUTOMATIQUEMENT LE TOKEN
+### ============================================================
+
+@token = {{login.response.body.access}}
+
+
+### ============================================================
+### 3. VÉRIFIER LE PROFIL
+### ============================================================
+
+GET {{baseUrl}}/users/profile/
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 4. PRODUITS - LISTE PUBLIQUE
+### ============================================================
+
+GET {{baseUrl}}/products/
+Accept: application/json
+
+
+### ============================================================
+### 5. PRODUITS - LISTE AVEC AUTHENTIFICATION
+### ============================================================
+
+GET {{baseUrl}}/products/
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 6. PRODUITS - CRÉATION
+### ============================================================
+
+POST {{baseUrl}}/products/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Clavier USB",
+  "reference": "PROD001",
+  "description": "Clavier USB standard",
+  "barcode": "123456789",
+  "unit_price": 15000,
+  "stock_quantity": 20,
+  "min_stock_threshold": 5,
+  "max_stock_threshold": 100,
+  "category": 15,
+  "unit": 1,
+  "supplier": 1,
+  "is_active": true
+}
+
+
+### ============================================================
+### 7. PRODUITS - CRÉATION AVEC AUTRES DONNÉES
+### ============================================================
+
+POST {{baseUrl}}/products/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Webcam HD 1080p",
+  "reference": "WEBCAM-2026-001",
+  "description": "Webcam HD pour visioconférence",
+  "barcode": "123456790",
+  "category": 15,
+  "unit": 1,
+  "supplier": 1,
+  "unit_price": 15000,
+  "stock_quantity": 20,
+  "min_stock_threshold": 5,
+  "max_stock_threshold": 100,
+  "is_active": true
+}
+
+
+### ============================================================
+### 8. PRODUITS - DÉTAIL
+### ============================================================
+
+GET {{baseUrl}}/products/15/
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 9. PRODUITS - MODIFICATION PARTIELLE
+### ============================================================
+
+PATCH {{baseUrl}}/products/15/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "unit_price": 349.4300
+}
+
+
+### ============================================================
+### 10. PRODUITS - MODIFIER LES SEUILS DE STOCK
+### ============================================================
+
+PATCH {{baseUrl}}/products/1/update_thresholds/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "min_stock_threshold": 10,
+  "max_stock_threshold": 100
+}
+
+
+### ============================================================
+### 11. PRODUITS - INFORMATIONS DU STOCK
+### ============================================================
+
+GET {{baseUrl}}/products/1/stock_info/
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 12. PRODUITS - STOCK FAIBLE AVEC FILTRE
+### ============================================================
+
+GET {{baseUrl}}/products/?low_stock=true
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 13. PRODUITS - STOCK FAIBLE
+### ============================================================
+
+GET {{baseUrl}}/products/low_stock/
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 14. PRODUITS - RÉSUMÉ DES STOCKS
+### ============================================================
+
+GET {{baseUrl}}/products/summary/
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 15. PRODUITS - LOOKUP PAR RÉFÉRENCE
+### ============================================================
+
+GET {{baseUrl}}/products/lookup/?reference=PROD001
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 16. PRODUITS - LOOKUP PAR NOM
+### ============================================================
+
+GET {{baseUrl}}/products/lookup/?name=Clavier%20USB
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 17. PRODUITS - LOOKUP PAR CODE-BARRES
+### ============================================================
+
+GET {{baseUrl}}/products/lookup/?barcode=123456789
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 18. PRODUITS - LOOKUP SANS PARAMÈTRE
+### Doit retourner 400
+### ============================================================
+
+GET {{baseUrl}}/products/lookup/
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 19. PRODUITS - LOOKUP PRODUIT INEXISTANT
+### Doit retourner 404
+### ============================================================
+
+GET {{baseUrl}}/products/lookup/?reference=UNKNOWN
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 20. FILTRER PAR CATÉGORIE
+### ============================================================
+
+GET {{baseUrl}}/products/?category=1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 21. FILTRER PAR UNITÉ
+### ============================================================
+
+GET {{baseUrl}}/products/?unit=1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 22. FILTRER PAR FOURNISSEUR
+### ============================================================
+
+GET {{baseUrl}}/products/?supplier=1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 23. FILTRER PAR PRIX MINIMUM
+### ============================================================
+
+GET {{baseUrl}}/products/?min_price=1000
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 24. FILTRER PAR PRIX MAXIMUM
+### ============================================================
+
+GET {{baseUrl}}/products/?max_price=50000
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 25. FILTRER PAR INTERVALLE DE PRIX
+### ============================================================
+
+GET {{baseUrl}}/products/?min_price=1000&max_price=50000
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 26. RECHERCHE PAR NOM
+### ============================================================
+
+GET {{baseUrl}}/products/?name__icontains=clavier
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 27. RECHERCHE PAR RÉFÉRENCE
+### ============================================================
+
+GET {{baseUrl}}/products/?reference__icontains=PROD
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 28. FILTRER LES PRODUITS ACTIFS
+### ============================================================
+
+GET {{baseUrl}}/products/?is_active=true
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 29. FILTRER LES PRODUITS INACTIFS
+### ============================================================
+
+GET {{baseUrl}}/products/?is_active=false
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 30. TRIER PAR NOM
+### ============================================================
+
+GET {{baseUrl}}/products/?ordering=name
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 31. TRIER PAR NOM DÉCROISSANT
+### ============================================================
+
+GET {{baseUrl}}/products/?ordering=-name
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 32. TRIER PAR PRIX CROISSANT
+### ============================================================
+
+GET {{baseUrl}}/products/?ordering=unit_price
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 33. TRIER PAR PRIX DÉCROISSANT
+### ============================================================
+
+GET {{baseUrl}}/products/?ordering=-unit_price
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 34. TRIER PAR STOCK CROISSANT
+### ============================================================
+
+GET {{baseUrl}}/products/?ordering=stock_quantity
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 35. TRIER PAR STOCK DÉCROISSANT
+### ============================================================
+
+GET {{baseUrl}}/products/?ordering=-stock_quantity
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 36. PAGINATION
+### ============================================================
+
+GET {{baseUrl}}/products/?page=1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 37. PAGINATION + TRI
+### ============================================================
+
+GET {{baseUrl}}/products/?page=1&ordering=name
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 38. RECHERCHE + FILTRE
+### ============================================================
+
+GET {{baseUrl}}/products/?name__icontains=clavier&is_active=true
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 39. PRIX + CATÉGORIE
+### ============================================================
+
+GET {{baseUrl}}/products/?category=1&min_price=1000&max_price=50000
+Authorization: Bearer {{token}}
+Accept: application/json
+
+
+### ============================================================
+### 40. SUPPRESSION
+### ============================================================
+
+DELETE {{baseUrl}}/products/10/
+Authorization: Bearer {{token}}
+Accept: application/json

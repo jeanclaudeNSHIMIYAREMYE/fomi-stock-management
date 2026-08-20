@@ -1,121 +1,751 @@
-### Obtenir un token JWT
-@baseUrl = http://localhost:8000
-@contentType = application/json
+### ============================================================
+### FOMI STOCK MANAGEMENT - API TESTS
+### ============================================================
+### Ce fichier nécessite l'extension REST Client pour VS Code
+### ============================================================
 
-###############################################################
-# AUTHENTIFICATION
-###############################################################
+@baseUrl = http://localhost:8000/api
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzg1OTQzNjg0LCJpYXQiOjE3ODU5NDAwODQsImp0aSI6ImQyNTM3Y2MxMDIzZDQ2NWM5NjIzZDI0NzJiYzJlYzQ1IiwidXNlcl9pZCI6IjMifQ.li4BmBGMr53U23HqMAFS_pmnUoA1ptYnx8EY2uMd9A8
 
-### 1. Obtenir un token JWT
+### ============================================================
+### 1. AUTHENTIFICATION
+### ============================================================
+
+### 1.1 Login - Obtenir un token JWT
 # @name login
-POST {{baseUrl}}/api/token/
-Content-Type: {{contentType}}
+POST {{baseUrl}}/users/login/
+Content-Type: application/json
 
 {
-    "email": "admin@gmail.com",
-    "password": "68claude"
+  "email": "admin@gmail.com",
+  "password": "68claude"
 }
 
-###
+### 1.2 Obtenir le profil de l'utilisateur connecté
+GET {{baseUrl}}/users/profile/
+Authorization: Bearer {{token}}
 
-@accessToken = {{login.response.body.access}}
-@refreshToken = {{login.response.body.refresh}}
-
-###############################################################
-# UTILISATEUR CONNECTÉ
-###############################################################
-
-### 2. Mon profil
-GET {{baseUrl}}/api/users/auth/me/
-Authorization: Bearer {{accessToken}}
-
-###############################################################
-# USERS
-###############################################################
-
-### 3. Liste des utilisateurs
-GET {{baseUrl}}/api/users/
-Authorization: Bearer {{accessToken}}
-
-###
-
-### 4. Créer un utilisateur
-# @name createUser
-POST {{baseUrl}}/api/users/
-Content-Type: {{contentType}}
-Authorization: Bearer {{accessToken}}
+### 1.3 Rafraîchir le token
+POST {{baseUrl}}/users/refresh/
+Content-Type: application/json
 
 {
-    "email": "test@gmail.com",
-    "password": "test1234",
-    "first_name": "test",
-    "last_name": "testClaude",
-    "phone": "61000000",
-    "role": "ADMIN",
-    "is_active": true
+  "refresh": "VOTRE_REFRESH_TOKEN_ICI"
 }
 
-###
-
-@userId = {{createUser.response.body.id}}
-
-###############################################################
-# DÉTAIL
-###############################################################
-
-### 5. Détail utilisateur
-GET {{baseUrl}}/api/users/1/
-Authorization: Bearer {{accessToken}}
-
-###############################################################
-# MODIFICATION
-###############################################################
-
-### 6. Modifier utilisateur
-PUT {{baseUrl}}/api/users/1/
-Content-Type: {{contentType}}
-Authorization: Bearer {{accessToken}}
+### 1.4 S'inscrire (nouvel utilisateur)
+POST {{baseUrl}}/users/register/
+Content-Type: application/json
 
 {
-    "email": "responsable@gmail.com",
-    "password": "password12345",
-    "first_name": "Jean Updated",
-    "last_name": "Claude",
-    "phone": "68503468",
-    "role": "RESPONSIBLE",
-    "is_active": true
+  "email": "test@example.com",
+  "first_name": "Test",
+  "last_name": "User",
+  "password": "password123",
+  "confirm_password": "password123",
+  "role": "STOREKEEPER"
 }
 
-###############################################################
-# MODIFICATION PARTIELLE
-###############################################################
-
-### 7. Modifier uniquement le téléphone
-PATCH {{baseUrl}}/api/users/{{userId}}/
-Content-Type: {{contentType}}
-Authorization: Bearer {{accessToken}}
+### 1.5 Changer le mot de passe
+POST {{baseUrl}}/users/change-password/
+Authorization: Bearer {{token}}
+Content-Type: application/json
 
 {
-    "phone": "69999999"
+  "old_password": "admin123",
+  "new_password": "newpassword123"
 }
 
-###############################################################
-# DÉSACTIVATION (Soft Delete)
-###############################################################
 
-### 8. Désactiver un utilisateur
-DELETE {{baseUrl}}/api/users/{{userId}}/
-Authorization: Bearer {{accessToken}}
+### ============================================================
+### 2. DÉPARTEMENTS
+### ============================================================
 
-###############################################################
-# RAFRAÎCHIR LE TOKEN
-###############################################################
+### 2.1 Lister les départements
+GET {{baseUrl}}/departments/
+Authorization: Bearer {{token}}
 
-### 9. Refresh Token
-POST {{baseUrl}}/api/token/refresh/
-Content-Type: {{contentType}}
+### 2.2 Créer un département
+POST {{baseUrl}}/departments/
+Authorization: Bearer {{token}}
+Content-Type: application/json
 
 {
-    "refresh": "{{refreshToken}}"
+  "name": "Informatique",
+  "code": "INFO",
+  "reference": "DEPT-INFO",
+  "description": "Département des technologies",
+  "location": "Bâtiment A, 2ème étage"
 }
 
+### 2.3 Récupérer un département
+GET {{baseUrl}}/departments/1/
+Authorization: Bearer {{token}}
+
+### 2.4 Modifier un département
+PATCH {{baseUrl}}/departments/1/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Informatique & Réseaux"
+}
+
+### 2.5 Supprimer un département
+DELETE {{baseUrl}}/departments/1/
+Authorization: Bearer {{token}}
+
+### 2.6 Arbre des départements
+GET {{baseUrl}}/departments/tree/
+Authorization: Bearer {{token}}
+
+### 2.7 Statistiques des départements
+GET {{baseUrl}}/departments/stats/
+Authorization: Bearer {{token}}
+
+### 2.8 Assigner un responsable
+POST {{baseUrl}}/departments/1/assign_manager/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "user_id": 1
+}
+
+
+### ============================================================
+### 3. CATÉGORIES
+### ============================================================
+
+### 3.1 Lister les catégories
+GET {{baseUrl}}/categories/
+Authorization: Bearer {{token}}
+
+### 3.2 Lister les catégories (sans auth)
+GET {{baseUrl}}/categories/
+
+### 3.3 Créer une catégorie
+POST {{baseUrl}}/categories/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Électronique",
+  "code": "ELEC",
+  "description": "Produits électroniques"
+}
+
+### 3.4 Récupérer une catégorie
+GET {{baseUrl}}/categories/1/
+Authorization: Bearer {{token}}
+
+### 3.5 Modifier une catégorie
+PATCH {{baseUrl}}/categories/1/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Électronique & Électroménager"
+}
+
+### 3.6 Supprimer une catégorie
+DELETE {{baseUrl}}/categories/1/
+Authorization: Bearer {{token}}
+
+### 3.7 Rechercher une catégorie par code
+GET {{baseUrl}}/categories/lookup/?code=ELEC
+Authorization: Bearer {{token}}
+
+### 3.8 Rechercher une catégorie par nom
+GET {{baseUrl}}/categories/lookup/?name=Électronique
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 4. UNITÉS
+### ============================================================
+
+### 4.1 Lister les unités
+GET {{baseUrl}}/units/
+Authorization: Bearer {{token}}
+
+### 4.2 Créer une unité
+POST {{baseUrl}}/units/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Kilogramme",
+  "symbol": "KG",
+  "description": "Unité de poids"
+}
+
+### 4.3 Récupérer une unité
+GET {{baseUrl}}/units/1/
+Authorization: Bearer {{token}}
+
+### 4.4 Modifier une unité
+PATCH {{baseUrl}}/units/1/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "symbol": "KGS"
+}
+
+### 4.5 Supprimer une unité
+DELETE {{baseUrl}}/units/1/
+Authorization: Bearer {{token}}
+
+### 4.6 Rechercher une unité par symbole
+GET {{baseUrl}}/units/lookup/?symbol=KG
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 5. FOURNISSEURS
+### ============================================================
+
+### 5.1 Lister les fournisseurs
+GET {{baseUrl}}/suppliers/
+Authorization: Bearer {{token}}
+
+### 5.2 Créer un fournisseur
+POST {{baseUrl}}/suppliers/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Tech Distributions",
+  "code": "TECH",
+  "contact_name": "Jean Dupont",
+  "phone": "+225 01 23 45 67",
+  "email": "contact@tech-distributions.com",
+  "address": "Abidjan, Côte d'Ivoire"
+}
+
+### 5.3 Récupérer un fournisseur
+GET {{baseUrl}}/suppliers/1/
+Authorization: Bearer {{token}}
+
+### 5.4 Modifier un fournisseur
+PATCH {{baseUrl}}/suppliers/1/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "phone": "+225 07 89 10 11"
+}
+
+### 5.5 Supprimer un fournisseur
+DELETE {{baseUrl}}/suppliers/1/
+Authorization: Bearer {{token}}
+
+### 5.6 Rechercher un fournisseur par code
+GET {{baseUrl}}/suppliers/lookup/?code=TECH
+Authorization: Bearer {{token}}
+
+### 5.7 Rechercher des fournisseurs
+GET {{baseUrl}}/suppliers/search/?q=Tech
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 6. PRODUITS
+### ============================================================
+
+### 6.1 Lister les produits
+GET {{baseUrl}}/products/
+Authorization: Bearer {{token}}
+
+### 6.2 Lister les produits avec pagination
+GET {{baseUrl}}/products/?page=1&page_size=10
+Authorization: Bearer {{token}}
+
+### 6.3 Lister les produits avec recherche
+GET {{baseUrl}}/products/?search=Smartphone
+Authorization: Bearer {{token}}
+
+### 6.4 Créer un produit
+POST {{baseUrl}}/products/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Smartphone Pro Max",
+  "reference": "SP-2024-001",
+  "description": "Smartphone dernière génération",
+  "category": 1,
+  "unit": 1,
+  "supplier": 1,
+  "unit_price": 299.99,
+  "min_stock_threshold": 10,
+  "max_stock_threshold": 100,
+  "barcode": "1234567890123",
+  "weight": 0.25,
+  "dimensions": "16 x 7.5 x 0.8 cm"
+}
+
+### 6.5 Récupérer un produit
+GET {{baseUrl}}/products/1/
+Authorization: Bearer {{token}}
+
+### 6.6 Modifier un produit
+PATCH {{baseUrl}}/products/1/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "unit_price": 349.99,
+  "description": "Smartphone dernière génération - Nouveau modèle"
+}
+
+### 6.7 Supprimer un produit
+DELETE {{baseUrl}}/products/1/
+Authorization: Bearer {{token}}
+
+### 6.8 Rechercher un produit par référence
+GET {{baseUrl}}/products/lookup/?reference=SP-2024-001
+Authorization: Bearer {{token}}
+
+### 6.9 Produits en stock bas
+GET {{baseUrl}}/products/low_stock/
+Authorization: Bearer {{token}}
+
+### 6.10 Résumé des produits
+GET {{baseUrl}}/products/summary/
+Authorization: Bearer {{token}}
+
+### 6.11 Mettre à jour les seuils
+PATCH {{baseUrl}}/products/1/update_thresholds/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "min_stock_threshold": 5,
+  "max_stock_threshold": 50
+}
+
+### 6.12 Informations de stock
+GET {{baseUrl}}/products/1/stock_info/
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 7. ENTRÉES DE STOCK
+### ============================================================
+
+### 7.1 Lister les entrées
+GET {{baseUrl}}/stock-entries/
+Authorization: Bearer {{token}}
+
+### 7.2 Créer une entrée
+POST {{baseUrl}}/stock-entries/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reference": "ENT-2024-001",
+  "product": 1,
+  "supplier": 1,
+  "quantity": 50,
+  "unit_price": 250.00,
+  "document_type": "PURCHASE",
+  "document_number": "PO-2024-001",
+  "batch_number": "BATCH-001",
+  "notes": "Première réception"
+}
+
+### 7.3 Récupérer une entrée
+GET {{baseUrl}}/stock-entries/1/
+Authorization: Bearer {{token}}
+
+### 7.4 Modifier une entrée
+PATCH {{baseUrl}}/stock-entries/1/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "quantity": 60,
+  "unit_price": 240.00
+}
+
+### 7.5 Supprimer une entrée
+DELETE {{baseUrl}}/stock-entries/1/
+Authorization: Bearer {{token}}
+
+### 7.6 Rechercher une entrée par référence
+GET {{baseUrl}}/stock-entries/lookup/?reference=ENT-2024-001
+Authorization: Bearer {{token}}
+
+### 7.7 Résumé des entrées
+GET {{baseUrl}}/stock-entries/summary/
+Authorization: Bearer {{token}}
+
+### 7.8 Entrées par produit
+GET {{baseUrl}}/stock-entries/by_product/?product_id=1
+Authorization: Bearer {{token}}
+
+### 7.9 Entrées par fournisseur
+GET {{baseUrl}}/stock-entries/by_supplier/?supplier_id=1
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 8. SORTIES DE STOCK
+### ============================================================
+
+### 8.1 Lister les sorties
+GET {{baseUrl}}/stock-outputs/
+Authorization: Bearer {{token}}
+
+### 8.2 Créer une sortie
+POST {{baseUrl}}/stock-outputs/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reference": "OUT-2024-001",
+  "product": 1,
+  "department": 1,
+  "quantity": 5,
+  "document_type": "DELIVERY",
+  "document_number": "DO-2024-001",
+  "recipient_name": "Jean Dupont",
+  "reason": "Utilisation interne",
+  "notes": "Première distribution"
+}
+
+### 8.3 Récupérer une sortie
+GET {{baseUrl}}/stock-outputs/1/
+Authorization: Bearer {{token}}
+
+### 8.4 Modifier une sortie
+PATCH {{baseUrl}}/stock-outputs/1/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "quantity": 8,
+  "notes": "Distribution modifiée"
+}
+
+### 8.5 Supprimer une sortie
+DELETE {{baseUrl}}/stock-outputs/1/
+Authorization: Bearer {{token}}
+
+### 8.6 Rechercher une sortie par référence
+GET {{baseUrl}}/stock-outputs/lookup/?reference=OUT-2024-001
+Authorization: Bearer {{token}}
+
+### 8.7 Résumé des sorties
+GET {{baseUrl}}/stock-outputs/summary/
+Authorization: Bearer {{token}}
+
+### 8.8 Sorties par produit
+GET {{baseUrl}}/stock-outputs/by_product/?product_id=1
+Authorization: Bearer {{token}}
+
+### 8.9 Sorties par département
+GET {{baseUrl}}/stock-outputs/by_department/?department_id=1
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 9. INVENTAIRE
+### ============================================================
+
+### 9.1 Lister les inventaires
+GET {{baseUrl}}/inventory/
+Authorization: Bearer {{token}}
+
+### 9.2 Créer un inventaire
+POST {{baseUrl}}/inventory/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reference": "INV-2024-001",
+  "product": 1,
+  "theoretical_quantity": 50,
+  "physical_quantity": 48,
+  "inventory_type": "CYCLE",
+  "observations": "Écart de 2 unités"
+}
+
+### 9.3 Récupérer un inventaire
+GET {{baseUrl}}/inventory/1/
+Authorization: Bearer {{token}}
+
+### 9.4 Modifier un inventaire
+PATCH {{baseUrl}}/inventory/1/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "physical_quantity": 49,
+  "observations": "Correction après recomptage"
+}
+
+### 9.5 Supprimer un inventaire
+DELETE {{baseUrl}}/inventory/1/
+Authorization: Bearer {{token}}
+
+### 9.6 Résumé des inventaires
+GET {{baseUrl}}/inventory/summary/
+Authorization: Bearer {{token}}
+
+### 9.7 Produits avec écarts
+GET {{baseUrl}}/inventory/discrepancies/
+Authorization: Bearer {{token}}
+
+### 9.8 Ajuster le stock
+POST {{baseUrl}}/inventory/1/adjust_stock/
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 10. AUDITS
+### ============================================================
+
+### 10.1 Lister les logs d'audit
+GET {{baseUrl}}/audits/
+Authorization: Bearer {{token}}
+
+### 10.2 Récupérer un log
+GET {{baseUrl}}/audits/1/
+Authorization: Bearer {{token}}
+
+### 10.3 Résumé des activités
+GET {{baseUrl}}/audits/summary/
+Authorization: Bearer {{token}}
+
+### 10.4 Activités d'un utilisateur
+GET {{baseUrl}}/audits/user_activity/?user_id=1&days=30
+Authorization: Bearer {{token}}
+
+### 10.5 Activités par modèle
+GET {{baseUrl}}/audits/by_model/?model=product
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 11. NOTIFICATIONS
+### ============================================================
+
+### 11.1 Lister les notifications
+GET {{baseUrl}}/notifications/
+Authorization: Bearer {{token}}
+
+### 11.2 Mes notifications
+GET {{baseUrl}}/notifications/my_notifications/
+Authorization: Bearer {{token}}
+
+### 11.3 Nombre de notifications non lues
+GET {{baseUrl}}/notifications/unread_count/
+Authorization: Bearer {{token}}
+
+### 11.4 Créer une notification
+POST {{baseUrl}}/notifications/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "user": 1,
+  "type": "INFO",
+  "title": "Test Notification",
+  "message": "Ceci est une notification de test"
+}
+
+### 11.5 Marquer comme lu
+POST {{baseUrl}}/notifications/1/mark_read/
+Authorization: Bearer {{token}}
+
+### 11.6 Marquer tout comme lu
+POST {{baseUrl}}/notifications/mark_all_read/
+Authorization: Bearer {{token}}
+
+### 11.7 Supprimer une notification
+DELETE {{baseUrl}}/notifications/1/
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 12. RAPPORTS
+### ============================================================
+
+### 12.1 Types de rapports disponibles
+GET {{baseUrl}}/reports/types/
+Authorization: Bearer {{token}}
+
+### 12.2 Générer un rapport
+POST {{baseUrl}}/reports/generate/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "report_type": "STOCK",
+  "parameters": {}
+}
+
+### 12.3 Générer un rapport de mouvements
+POST {{baseUrl}}/reports/generate/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "report_type": "MOVEMENT",
+  "parameters": {
+    "start_date": "2026-01-01",
+    "end_date": "2026-08-05"
+  }
+}
+
+### 12.4 Générer un rapport financier
+POST {{baseUrl}}/reports/generate/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "report_type": "FINANCIAL",
+  "parameters": {
+    "start_date": "2026-01-01",
+    "end_date": "2026-08-05"
+  }
+}
+
+### 12.5 Générer un rapport de performance
+POST {{baseUrl}}/reports/generate/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "report_type": "PERFORMANCE",
+  "parameters": {
+    "start_date": "2026-01-01",
+    "end_date": "2026-08-05"
+  }
+}
+
+### 12.6 Modèles de rapports
+GET {{baseUrl}}/reports/
+Authorization: Bearer {{token}}
+
+### 12.7 Créer un modèle de rapport
+POST {{baseUrl}}/reports/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Rapport Stock Mensuel",
+  "description": "Rapport mensuel des stocks",
+  "report_type": "STOCK",
+  "is_default": true,
+  "schedule": "monthly"
+}
+
+### 12.8 Générer depuis un modèle
+POST {{baseUrl}}/reports/1/generate_from_template/
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 13. TABLEAU DE BORD
+### ============================================================
+
+### 13.1 Résumé du tableau de bord
+GET {{baseUrl}}/dashboard/summary/
+Authorization: Bearer {{token}}
+
+### 13.2 Statut du stock
+GET {{baseUrl}}/dashboard/stock_status/
+Authorization: Bearer {{token}}
+
+### 13.3 Tendances des mouvements
+GET {{baseUrl}}/dashboard/movements/?days=30
+Authorization: Bearer {{token}}
+
+### 13.4 Statistiques par département
+GET {{baseUrl}}/dashboard/departments/
+Authorization: Bearer {{token}}
+
+### 13.5 Statistiques par fournisseur
+GET {{baseUrl}}/dashboard/suppliers/
+Authorization: Bearer {{token}}
+
+### 13.6 Activités récentes
+GET {{baseUrl}}/dashboard/activities/?limit=10
+Authorization: Bearer {{token}}
+
+### 13.7 Actions rapides
+GET {{baseUrl}}/dashboard/quick_actions/
+Authorization: Bearer {{token}}
+
+### 13.8 Alertes du système
+GET {{baseUrl}}/dashboard/alerts/
+Authorization: Bearer {{token}}
+
+### 13.9 Dashboard complet
+GET {{baseUrl}}/dashboard/full_dashboard/
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### 14. SANTÉ (HEALTH CHECK)
+### ============================================================
+
+### 14.1 Vérifier le statut du serveur
+GET {{baseUrl}}/health/
+
+
+### ============================================================
+### 15. UTILISATEURS (Admin seulement)
+### ============================================================
+
+### 15.1 Lister les utilisateurs
+GET {{baseUrl}}/users/
+Authorization: Bearer {{token}}
+
+### 15.2 Créer un utilisateur
+POST {{baseUrl}}/users/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "newuser@example.com",
+  "first_name": "New",
+  "last_name": "User",
+  "phone": "+225 01 23 45 67",
+  "role": "STOREKEEPER",
+  "password": "password123",
+  "confirm_password": "password123"
+}
+
+### 15.3 Récupérer un utilisateur
+GET {{baseUrl}}/users/1/
+Authorization: Bearer {{token}}
+
+### 15.4 Modifier un utilisateur
+PATCH {{baseUrl}}/users/1/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "first_name": "Updated",
+  "last_name": "Name"
+}
+
+### 15.5 Supprimer un utilisateur
+DELETE {{baseUrl}}/users/1/
+Authorization: Bearer {{token}}
+
+
+### ============================================================
+### VARIABLES ET CONFIGURATION
+### ============================================================
+
+### Pour utiliser ce fichier avec REST Client, vous devez :
+### 1. Installer l'extension "REST Client" dans VS Code
+### 2. Remplacer VOTRE_TOKEN_ICI par un token JWT valide
+### 3. Ajuster les IDs (1, 2, etc.) selon votre base de données
+### 4. Cliquer sur "Send Request" au-dessus de chaque requête
