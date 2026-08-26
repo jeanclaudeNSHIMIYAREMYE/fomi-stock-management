@@ -25,14 +25,6 @@ export const DEPARTMENT_ENDPOINTS = {
   UPDATE: (id) => `/api/departments/${id}/`,
   DELETE: (id) => `/api/departments/${id}/`,
 
-  TREE: '/api/departments/tree/',
-  STATS: '/api/departments/stats/',
-
-  ASSIGN_MANAGER: (id) =>
-    `/api/departments/${id}/assign_manager/`,
-
-  REMOVE_MANAGER: (id) =>
-    `/api/departments/${id}/remove_manager/`,
 };
 
 
@@ -117,9 +109,8 @@ export const STOCK_ENTRY_ENDPOINTS = {
   DELETE: (id) => `/api/stock-entries/${id}/`,
 
   LOOKUP: '/api/stock-entries/lookup/',
-  SUMMARY: '/api/stock-entries/summary/',
-  BY_PRODUCT: '/api/stock-entries/by_product/',
-  BY_SUPPLIER: '/api/stock-entries/by_supplier/',
+  BY_PRODUCT: '/api/stock-entries/by-product/',
+  BY_SUPPLIER: '/api/stock-entries/by-supplier/',
 };
 
 
@@ -135,9 +126,8 @@ export const STOCK_OUTPUT_ENDPOINTS = {
   DELETE: (id) => `/api/stock-outputs/${id}/`,
 
   LOOKUP: '/api/stock-outputs/lookup/',
-  SUMMARY: '/api/stock-outputs/summary/',
-  BY_PRODUCT: '/api/stock-outputs/by_product/',
-  BY_DEPARTMENT: '/api/stock-outputs/by_department/',
+  BY_PRODUCT: '/api/stock-outputs/by-product/',
+  BY_DEPARTMENT: '/api/stock-outputs/by-department/',
 };
 
 
@@ -153,9 +143,11 @@ export const INVENTORY_ENDPOINTS = {
   DELETE: (id) => `/api/inventory/${id}/`,
 
   LOOKUP: '/api/inventory/lookup/',
-  SUMMARY: '/api/inventory/summary/',
   DISCREPANCIES: '/api/inventory/discrepancies/',
-  CYCLE_INVENTORY: '/api/inventory/cycle_inventory/',
+  SURPLUS: '/api/inventory/surplus/',
+  DEFICIT: '/api/inventory/deficit/',
+  EXACT: '/api/inventory/exact/',
+  PRODUCT: (productId) => `/api/inventory/product/${productId}/`,
 
   ADJUST_STOCK: (id) =>
     `/api/inventory/${id}/adjust_stock/`,
@@ -185,9 +177,6 @@ export const AUDIT_ENDPOINTS = {
   LIST: '/api/audits/',
   DETAIL: (id) => `/api/audits/${id}/`,
 
-  SUMMARY: '/api/audits/summary/',
-  USER_ACTIVITY: '/api/audits/user_activity/',
-  BY_MODEL: '/api/audits/by_model/',
 };
 
 
@@ -214,8 +203,8 @@ export const NOTIFICATION_ENDPOINTS = {
   MARK_READ: (id) =>
     `/api/notifications/${id}/mark_as_read/`,
 
-  SUMMARY:
-    '/api/notifications/summary/',
+  PREFERENCES:
+    '/api/notifications/preferences/',
 };
 
 // ============================================================
@@ -233,14 +222,6 @@ export const REPORT_ENDPOINTS = {
 // ============================================================
 
 export const DASHBOARD_ENDPOINTS = {
-  SUMMARY: '/api/dashboard/summary/',
-  STOCK_STATUS: '/api/dashboard/stock_status/',
-  MOVEMENTS: '/api/dashboard/movements/',
-  DEPARTMENTS: '/api/dashboard/departments/',
-  SUPPLIERS: '/api/dashboard/suppliers/',
-  ACTIVITIES: '/api/dashboard/activities/',
-  QUICK_ACTIONS: '/api/dashboard/quick_actions/',
-  ALERTS: '/api/dashboard/alerts/',
   FULL: '/api/dashboard/full_dashboard/',
 };
 

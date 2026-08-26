@@ -225,3 +225,4 @@ print("Jeu FOMI créé : 30 lignes dans chaque table métier "
       "(users, categories, units, suppliers, departments, products, "
       "stock_entries, stock_outputs, inventory, notifications, audit_logs).")
 print("Connexion admin : utilisateur01@fomi.demo / Fomi@2026")
+

@@ -77,7 +77,7 @@ const RoleBadge = styled.span`
   ${props => {
     switch(props.role) {
       case 'ADMIN': return 'background: #dbeafe; color: #1e40af;';
-      case 'MANAGER': return 'background: #d1fae5; color: #065f46;';
+      case 'RESPONSIBLE': return 'background: #d1fae5; color: #065f46;';
       default: return 'background: #f3f4f6; color: #6b7280;';
     }
   }}

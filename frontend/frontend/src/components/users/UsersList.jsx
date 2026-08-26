@@ -110,7 +110,7 @@ const Button = styled.button`
   cursor: pointer;
   transition: all 0.2s;
   
-  ${props => props.primary && `
+  ${props => props.$primary && `
     background: #3b82f6;
     color: white;
     
@@ -121,7 +121,7 @@ const Button = styled.button`
     }
   `}
   
-  ${props => props.outline && `
+  ${props => props.$outline && `
     background: transparent;
     color: #6b7280;
     border: 1px solid #e5e7eb;
@@ -188,7 +188,7 @@ const UserAvatar = styled.div`
   border-radius: 50%;
   background: ${props => {
     const colors = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
-    return colors[props.index % colors.length];
+    return colors[props.$index % colors.length];
   }};
   color: white;
   display: flex;
@@ -217,7 +217,7 @@ const RoleBadge = styled.span`
   font-weight: 500;
   
   ${props => {
-    switch(props.role) {
+    switch(props.$role) {
       case 'admin':
         return `
           background: #dbeafe;
@@ -250,8 +250,8 @@ const StatusBadge = styled.span`
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
-  background: ${props => props.active ? '#d1fae5' : '#fee2e2'};
-  color: ${props => props.active ? '#065f46' : '#991b1b'};
+  background: ${props => props.$active ? '#d1fae5' : '#fee2e2'};
+  color: ${props => props.$active ? '#065f46' : '#991b1b'};
 `;
 
 const ActionButtons = styled.div`
@@ -330,15 +330,15 @@ const PageButtons = styled.div`
 
 const PageButton = styled.button`
   padding: 6px 12px;
-  border: 1px solid ${props => props.active ? '#3b82f6' : '#d1d5db'};
+  border: 1px solid ${props => props.$active ? '#3b82f6' : '#d1d5db'};
   border-radius: 6px;
-  background: ${props => props.active ? '#3b82f6' : 'white'};
-  color: ${props => props.active ? 'white' : '#1f2937'};
+  background: ${props => props.$active ? '#3b82f6' : 'white'};
+  color: ${props => props.$active ? 'white' : '#1f2937'};
   cursor: pointer;
   transition: all 0.2s;
   
   &:hover:not(:disabled) {
-    background: ${props => props.active ? '#2563eb' : '#f3f4f6'};
+    background: ${props => props.$active ? '#2563eb' : '#f3f4f6'};
   }
   
   &:disabled {
@@ -486,7 +486,7 @@ const UsersList = () => {
             <option value="active">Actif</option>
             <option value="inactive">Inactif</option>
           </FilterSelect>
-          <Button primary onClick={() => navigate('/users/new')}>
+          <Button $primary onClick={() => navigate('/users/new')}>
             <Plus size={18} /> Nouvel utilisateur
           </Button>
         </Actions>
@@ -505,7 +505,7 @@ const UsersList = () => {
               ? 'Essayez avec d\'autres critères de recherche'
               : 'Commencez par créer votre premier utilisateur'}
           </p>
-          <Button primary onClick={() => navigate('/users/new')}>
+          <Button $primary onClick={() => navigate('/users/new')}>
             <Plus size={18} /> Créer un utilisateur
           </Button>
         </EmptyState>
@@ -528,7 +528,7 @@ const UsersList = () => {
                   <tr key={user.id}>
                     <Td>
                       <UserInfo>
-                        <UserAvatar index={index}>
+                        <UserAvatar $index={index}>
                           {getInitials(user.first_name, user.last_name)}
                         </UserAvatar>
                         <UserName>
@@ -554,12 +554,12 @@ const UsersList = () => {
                       ) : '-'}
                     </Td>
                     <Td>
-                      <RoleBadge role={user.role}>
+                      <RoleBadge $role={user.role}>
                         {getRoleLabel(user.role)}
                       </RoleBadge>
                     </Td>
                     <Td>
-                      <StatusBadge active={user.is_active}>
+                      <StatusBadge $active={user.is_active}>
                         {user.is_active ? (
                           <><CheckCircle size={12} /> Actif</>
                         ) : (
@@ -627,7 +627,7 @@ const UsersList = () => {
                   return (
                     <PageButton
                       key={pageNum}
-                      active={pageNum === pagination.page}
+                      $active={pageNum === pagination.page}
                       onClick={() => setPagination(prev => ({ ...prev, page: pageNum }))}
                     >
                       {pageNum}

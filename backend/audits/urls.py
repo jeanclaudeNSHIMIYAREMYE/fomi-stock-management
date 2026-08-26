@@ -10,13 +10,13 @@ router = DefaultRouter()
 router.register(
     r"",
     AuditLogViewSet,
-    basename="audit"
+    basename="audit",
 )
 
 
 urlpatterns = [
     path(
         "",
-        include(router.urls)
+        include(router.urls),
     ),
 ]

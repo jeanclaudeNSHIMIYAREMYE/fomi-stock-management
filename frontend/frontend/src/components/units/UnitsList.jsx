@@ -77,7 +77,7 @@ const Button = styled.button`
   cursor: pointer;
   transition: all 0.2s;
   
-  ${props => props.primary && `
+  ${props => props.$primary && `
     background: #3b82f6;
     color: white;
     
@@ -212,7 +212,7 @@ const UnitsList = () => {
             />
           </SearchBar>
           {isAdmin && (
-            <Button primary onClick={() => navigate('/units/new')}>
+            <Button $primary onClick={() => navigate('/units/new')}>
               <Plus size={18} /> Nouvelle unité
             </Button>
           )}

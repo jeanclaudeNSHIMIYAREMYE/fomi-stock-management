@@ -1,127 +1,214 @@
-from django.db import models
-from django.utils import timezone
-from datetime import timedelta
+from django.db.models import Q
+
+from users.models import User, UserRole
+
 from .models import Notification
-from common.services import BaseService
-from common.choices import NotificationTypeChoices
 
-class NotificationService(BaseService):
-    model = Notification
 
-    @classmethod
-    def create_notification(cls, user, type, title, message, link=None, metadata=None):
-        """Crée une notification pour un utilisateur"""
-        return cls.model.objects.create(
+class NotificationService:
+    """Services centralisés pour la gestion des notifications FOMI."""
+
+    STOCK_NOTIFICATION_ROLES = (
+        UserRole.ADMIN,
+        UserRole.STOREKEEPER,
+        UserRole.RESPONSIBLE,
+    )
+
+    @staticmethod
+    def get_user_notifications(user, unread_only=False):
+        """Retourne les notifications actives d'un utilisateur."""
+        queryset = Notification.objects.filter(
             user=user,
-            type=type,
-            title=title,
-            message=message,
-            link=link,
-            metadata=metadata
-        )
+            is_active=True,
+        ).order_by("-created_at")
 
-    @classmethod
-    def get_user_notifications(cls, user_id, unread_only=False, limit=20):
-        """Récupère les notifications d'un utilisateur"""
-        queryset = cls.model.objects.filter(
-            user_id=user_id,
-            is_active=True
-        )
-        
         if unread_only:
             queryset = queryset.filter(is_read=False)
-        
-        return queryset.order_by('-created_at')[:limit]
 
-    @classmethod
-    def mark_all_as_read(cls, user_id):
-        """Marque toutes les notifications d'un utilisateur comme lues"""
-        notifications = cls.model.objects.filter(
-            user_id=user_id,
-            is_read=False,
-            is_active=True
-        )
-        count = notifications.count()
-        now = timezone.now()
-        notifications.update(is_read=True, read_at=now)
-        return count
+        return queryset
 
-    @classmethod
-    def get_unread_count(cls, user_id):
-        """Récupère le nombre de notifications non lues"""
-        return cls.model.objects.filter(
-            user_id=user_id,
+    @staticmethod
+    def get_unread_count(user):
+        """Retourne le nombre de notifications non lues."""
+        return Notification.objects.filter(
+            user=user,
+            is_active=True,
             is_read=False,
-            is_active=True
         ).count()
+
+    @staticmethod
+    def mark_all_as_read(user):
+        """Marque toutes les notifications actives non lues comme lues."""
+        from django.utils import timezone
+
+        now = timezone.now()
+        return Notification.objects.filter(
+            user=user,
+            is_active=True,
+            is_read=False,
+        ).update(
+            is_read=True,
+            read_at=now,
+            updated_at=now,
+        )
+
+    @classmethod
+    def _stock_alert_users(cls, extra_users=None):
+        """Utilisateurs opérationnels devant recevoir les alertes de stock."""
+        queryset = (
+            User.objects
+            .filter(
+                is_active=True,
+                role__in=cls.STOCK_NOTIFICATION_ROLES,
+            )
+            .filter(
+                Q(notification_preferences__isnull=True)
+                | Q(notification_preferences__stock_alerts=True)
+            )
+            .distinct()
+        )
+
+        users = list(queryset)
+
+        for user in extra_users or []:
+            if (
+                user
+                and getattr(user, "is_active", False)
+                and user not in users
+            ):
+                users.append(user)
+
+        return users
+
+    @staticmethod
+    def _create_for_users(users, *, notification_type, title, message, link=None, metadata=None):
+        """Crée une notification pour chaque utilisateur fourni."""
+        notifications = []
+        metadata = metadata or {}
+
+        for user in users:
+            notifications.append(
+                Notification(
+                    user=user,
+                    type=notification_type,
+                    title=title,
+                    message=message,
+                    link=link,
+                    metadata=metadata,
+                )
+            )
+
+        if notifications:
+            Notification.objects.bulk_create(notifications)
+
+        return notifications
+
+    @classmethod
+    def send_stock_entry_notification(cls, entry, actor=None):
+        """Notifie les utilisateurs concernés par une entrée de stock."""
+        product = entry.product
+        users = cls._stock_alert_users(extra_users=[actor])
+
+        return cls._create_for_users(
+            users,
+            notification_type=Notification.Type.SUCCESS,
+            title="Nouvelle entrée de stock",
+            message=(
+                f"L'entrée {entry.reference} a été enregistrée pour "
+                f"{product.name} ({entry.quantity} unités)."
+            ),
+            link=f"/products/{product.id}",
+            metadata={
+                "event": "STOCK_ENTRY",
+                "entry_id": entry.id,
+                "entry_reference": entry.reference,
+                "product_id": product.id,
+                "product_reference": product.reference,
+                "quantity": entry.quantity,
+            },
+        )
+
+    @classmethod
+    def send_stock_output_notification(cls, output, actor=None):
+        """Notifie les utilisateurs concernés par une sortie de stock."""
+        product = output.product
+        manager = getattr(output.department, "manager", None)
+        users = cls._stock_alert_users(extra_users=[actor, manager])
+
+        return cls._create_for_users(
+            users,
+            notification_type=Notification.Type.INFO,
+            title="Nouvelle sortie de stock",
+            message=(
+                f"La sortie {output.reference} a été enregistrée pour "
+                f"{product.name} ({output.quantity} unités)."
+            ),
+            link=f"/products/{product.id}",
+            metadata={
+                "event": "STOCK_OUTPUT",
+                "output_id": output.id,
+                "output_reference": output.reference,
+                "product_id": product.id,
+                "product_reference": product.reference,
+                "quantity": output.quantity,
+                "department_id": output.department_id,
+            },
+        )
 
     @classmethod
     def send_low_stock_notification(cls, product):
-        """Envoie une notification pour stock bas"""
-        from users.models import User
-        admins = User.objects.filter(role='admin', is_active=True)
-        
-        notifications = []
-        for admin in admins:
-            notifications.append(cls.create_notification(
-                user=admin,
-                type=NotificationTypeChoices.WARNING,
-                title=f"⚠️ Stock bas : {product.name}",
-                message=f"Le produit {product.name} (ref: {product.reference}) est en stock bas. Quantité actuelle: {product.stock_quantity}",
-                link=f"/products/{product.id}",
-                metadata={
-                    'product_id': product.id,
-                    'current_stock': product.stock_quantity,
-                    'min_threshold': product.min_stock_threshold
-                }
-            ))
-        return notifications
+        """Envoie une alerte lorsque le stock est faible ou épuisé."""
+        quantity = product.stock_quantity
+        notification_type = (
+            Notification.Type.ERROR
+            if quantity <= 0
+            else Notification.Type.WARNING
+        )
+        title = "Stock épuisé" if quantity <= 0 else "Stock faible"
+        message = (
+            f"Le produit {product.name} ({product.reference}) est "
+            f"à {quantity} unités. Seuil minimum : "
+            f"{product.min_stock_threshold}."
+        )
+
+        users = cls._stock_alert_users()
+
+        return cls._create_for_users(
+            users,
+            notification_type=notification_type,
+            title=title,
+            message=message,
+            link=f"/products/{product.id}",
+            metadata={
+                "event": "LOW_STOCK",
+                "product_id": product.id,
+                "product_reference": product.reference,
+                "stock_quantity": quantity,
+                "min_stock_threshold": product.min_stock_threshold,
+            },
+        )
 
     @classmethod
     def send_high_stock_notification(cls, product):
-        """Envoie une notification pour stock haut"""
-        from users.models import User
-        admins = User.objects.filter(role='admin', is_active=True)
-        
-        notifications = []
-        for admin in admins:
-            notifications.append(cls.create_notification(
-                user=admin,
-                type=NotificationTypeChoices.INFO,
-                title=f"📦 Stock haut : {product.name}",
-                message=f"Le produit {product.name} (ref: {product.reference}) a atteint le stock maximum. Quantité actuelle: {product.stock_quantity}",
-                link=f"/products/{product.id}",
-                metadata={
-                    'product_id': product.id,
-                    'current_stock': product.stock_quantity,
-                    'max_threshold': product.max_stock_threshold
-                }
-            ))
-        return notifications
+        """Envoie une alerte lorsque le stock atteint le seuil maximum."""
+        quantity = product.stock_quantity
+        users = cls._stock_alert_users()
 
-    @classmethod
-    def get_summary(cls, user_id=None):
-        """Résumé des notifications"""
-        base_queryset = cls.model.objects.filter(is_active=True)
-        
-        if user_id:
-            base_queryset = base_queryset.filter(user_id=user_id)
-        
-        total = base_queryset.count()
-        unread = base_queryset.filter(is_read=False).count()
-        
-        # Notifications des 7 derniers jours
-        week_ago = timezone.now() - timedelta(days=7)
-        recent = base_queryset.filter(created_at__gte=week_ago).count()
-        
-        # Répartition par type
-        type_counts = base_queryset.values('type').annotate(
-            count=models.Count('id')
+        return cls._create_for_users(
+            users,
+            notification_type=Notification.Type.WARNING,
+            title="Stock élevé",
+            message=(
+                f"Le produit {product.name} ({product.reference}) atteint "
+                f"{quantity} unités. Seuil maximum : "
+                f"{product.max_stock_threshold}."
+            ),
+            link=f"/products/{product.id}",
+            metadata={
+                "event": "HIGH_STOCK",
+                "product_id": product.id,
+                "product_reference": product.reference,
+                "stock_quantity": quantity,
+                "max_stock_threshold": product.max_stock_threshold,
+            },
         )
-        
-        return {
-            'total': total,
-            'unread': unread,
-            'recent': recent,
-            'type_counts': list(type_counts)
-        }

@@ -223,15 +223,10 @@ const DepartmentForm = () => {
     code: '',
     description: '',
     manager: '',
-    parent_department: '',
-    location: '',
-    phone: '',
-    email: '',
     is_active: true,
   });
   
   const [users, setUsers] = useState([]);
-  const [departments, setDepartments] = useState([]);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(isEditing);
@@ -258,14 +253,12 @@ const DepartmentForm = () => {
 
   const fetchDropdownData = async () => {
     try {
-      const [usersData, deptsData] = await Promise.all([
-        ApiService.get('/api/users/', { page_size: 100 }),
-        ApiService.get(endpoints.DEPARTMENT_ENDPOINTS.LIST, { page_size: 100 }),
+      const [usersData] = await Promise.all([
+        ApiService.get(endpoints.USER_ENDPOINTS.LIST, { page_size: 100 }),
       ]);
       
       // Vérifier que les données sont des tableaux
       setUsers(Array.isArray(usersData) ? usersData : usersData?.results || []);
-      setDepartments(Array.isArray(deptsData) ? deptsData : deptsData?.results || []);
     } catch (error) {
       console.error('Error fetching dropdown data:', error);
       toast.error('Erreur lors du chargement des données');
@@ -282,10 +275,6 @@ const DepartmentForm = () => {
         code: data.code || '',
         description: data.description || '',
         manager: data.manager || '',
-        parent_department: data.parent_department || '',
-        location: data.location || '',
-        phone: data.phone || '',
-        email: data.email || '',
         is_active: data.is_active !== undefined ? data.is_active : true,
       });
     } catch (error) {
@@ -466,61 +455,7 @@ const DepartmentForm = () => {
             </Select>
           </FormGroup>
 
-          <FormGroup>
-            <Label>Département parent</Label>
-            <Select
-              name="parent_department"
-              value={formData.parent_department}
-              onChange={handleChange}
-              disabled={loading}
-            >
-              <option value="">Aucun</option>
-              {Array.isArray(departments) && departments
-                .filter(d => d.id !== (id ? parseInt(id) : -1) && d.is_active)
-                .map(d => (
-                  <option key={d.id} value={d.id}>{d.name}</option>
-                ))}
-            </Select>
-          </FormGroup>
         </FormRow>
-
-        <FormRow>
-          <FormGroup>
-            <Label>Localisation</Label>
-            <Input
-              type="text"
-              name="location"
-              value={formData.location}
-              onChange={handleChange}
-              placeholder="Bâtiment A, 2ème étage"
-              disabled={loading}
-            />
-          </FormGroup>
-
-          <FormGroup>
-            <Label>Téléphone</Label>
-            <Input
-              type="text"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              placeholder="+225 01 23 45 67"
-              disabled={loading}
-            />
-          </FormGroup>
-        </FormRow>
-
-        <FormGroup>
-          <Label>Email</Label>
-          <Input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="departement@entreprise.com"
-            disabled={loading}
-          />
-        </FormGroup>
 
         <FormGroup>
           <Label>

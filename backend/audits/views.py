@@ -1,55 +1,49 @@
-from rest_framework import viewsets
-from rest_framework.filters import OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, viewsets
 
-from common.pagination import StandardResultsSetPagination
-
+from .filters import AuditLogFilter
 from .models import AuditLog
+from .permissions import IsAdminOrAuditor
 from .serializers import AuditLogSerializer
-from .permissions import IsAdmin
-from .filters import AuditLogFilterSet
 
 
-class AuditLogViewSet(
-    viewsets.ReadOnlyModelViewSet
-):
-
+class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    Consultation des journaux d'audit.
+    API de consultation des journaux d'audit.
 
-    Seuls les administrateurs peuvent consulter
-    les journaux.
+    Les logs sont en lecture seule.
     """
-
-    queryset = AuditLog.objects.select_related(
-        "user",
-        "content_type",
-    )
 
     serializer_class = AuditLogSerializer
 
     permission_classes = [
-        IsAdmin
+        IsAdminOrAuditor,
     ]
-
-    pagination_class = (
-        StandardResultsSetPagination
-    )
 
     filter_backends = [
         DjangoFilterBackend,
-        OrderingFilter,
+        filters.OrderingFilter,
     ]
 
-    filterset_class = AuditLogFilterSet
+    filterset_class = AuditLogFilter
 
     ordering_fields = [
         "created_at",
         "action",
-        "request_method",
-        "ip_address",
+        "user",
     ]
 
     ordering = [
-        "-created_at"
+        "-created_at",
     ]
+
+    def get_queryset(self):
+
+        return (
+            AuditLog.objects
+            .select_related(
+                "user",
+                "content_type",
+            )
+            .all()
+        )

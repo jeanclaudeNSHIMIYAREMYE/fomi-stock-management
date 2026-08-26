@@ -261,7 +261,6 @@ const InventoryForm = () => {
     physical_quantity: '',
     inventory_type: 'CYCLE',
     observations: '',
-    is_active: true,
   });
   
   const [products, setProducts] = useState([]);
@@ -306,7 +305,6 @@ const InventoryForm = () => {
         physical_quantity: data.physical_quantity || '',
         inventory_type: data.inventory_type || 'CYCLE',
         observations: data.observations || '',
-        is_active: data.is_active !== undefined ? data.is_active : true,
       });
       setDifference(data.difference || 0);
     } catch (error) {
@@ -539,19 +537,6 @@ const InventoryForm = () => {
             rows={3}
             disabled={loading}
           />
-        </FormGroup>
-
-        <FormGroup>
-          <Label>
-            <input
-              type="checkbox"
-              name="is_active"
-              checked={formData.is_active}
-              onChange={handleChange}
-              disabled={loading}
-            />
-            {' '}Inventaire actif
-          </Label>
         </FormGroup>
 
         <Actions>

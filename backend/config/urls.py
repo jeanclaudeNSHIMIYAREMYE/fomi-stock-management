@@ -63,6 +63,9 @@ urlpatterns = [
     path("api/stock-outputs/", include("stock_outputs.urls")),
     path("api/notifications/", include("notifications.urls")),
     path("api/audits/", include("audits.urls")),
-    path("api/reports/", include("reports.urls")),
+      path(
+        "api/reports/",
+        include("reports.urls"),
+    ),
     path("api/dashboard/", include("dashboard.urls")),
 ]

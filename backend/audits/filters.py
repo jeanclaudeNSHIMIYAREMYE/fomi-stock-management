@@ -3,46 +3,38 @@ import django_filters
 from .models import AuditLog
 
 
-class AuditLogFilterSet(
-    django_filters.FilterSet
-):
+class AuditLogFilter(django_filters.FilterSet):
 
-    action = django_filters.CharFilter(
-        lookup_expr="exact"
+    action = django_filters.ChoiceFilter(
+        choices=AuditLog.Action.choices,
     )
 
     user = django_filters.NumberFilter(
-        field_name="user_id"
+        field_name="user_id",
     )
 
-    object_id = django_filters.NumberFilter(
-        lookup_expr="exact"
+    date_from = django_filters.DateTimeFilter(
+        field_name="created_at",
+        lookup_expr="gte",
     )
 
-    content_type = django_filters.NumberFilter(
-        field_name="content_type_id"
+    date_to = django_filters.DateTimeFilter(
+        field_name="created_at",
+        lookup_expr="lte",
     )
 
-    request_method = django_filters.CharFilter(
-        lookup_expr="iexact"
+    description = django_filters.CharFilter(
+        field_name="description",
+        lookup_expr="icontains",
     )
 
     ip_address = django_filters.CharFilter(
-        lookup_expr="exact"
+        field_name="ip_address",
+        lookup_expr="icontains",
     )
 
-    status = django_filters.CharFilter(
-        lookup_expr="exact"
-    )
-
-    date_from = django_filters.DateFilter(
-        field_name="created_at",
-        lookup_expr="date__gte"
-    )
-
-    date_to = django_filters.DateFilter(
-        field_name="created_at",
-        lookup_expr="date__lte"
+    request_method = django_filters.CharFilter(
+        field_name="request_method",
     )
 
     class Meta:
@@ -51,11 +43,9 @@ class AuditLogFilterSet(
         fields = [
             "action",
             "user",
-            "object_id",
-            "content_type",
-            "request_method",
-            "ip_address",
-            "status",
             "date_from",
             "date_to",
+            "description",
+            "ip_address",
+            "request_method",
         ]

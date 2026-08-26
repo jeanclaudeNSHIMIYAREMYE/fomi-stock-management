@@ -1,20 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
-import { ApiService, endpoints } from '../../api';
-import { 
-  Search, Filter, Calendar, Eye, 
-  FileText, User, Clock, Activity,
-  Download, RefreshCw
+import {
+  Search,
+  Eye,
+  FileText,
+  Activity,
+  RefreshCw,
 } from 'lucide-react';
+
+import { ApiService, endpoints } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { useDebounce } from '../../hooks/useDebounce';
+
+
+/* =========================================================
+   STYLES
+========================================================= */
 
 const Container = styled.div`
   background: white;
   padding: 24px;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 `;
 
 const Header = styled.div`
@@ -61,7 +69,7 @@ const SearchBar = styled.div`
   min-width: 250px;
   border: 1px solid transparent;
   transition: all 0.2s;
-  
+
   &:focus-within {
     border-color: #3b82f6;
     background: white;
@@ -76,7 +84,7 @@ const SearchInput = styled.input`
   flex: 1;
   font-size: 14px;
   color: #1f2937;
-  
+
   &::placeholder {
     color: #9ca3af;
   }
@@ -91,7 +99,7 @@ const FilterSelect = styled.select`
   color: #1f2937;
   cursor: pointer;
   outline: none;
-  
+
   &:focus {
     border-color: #3b82f6;
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
@@ -104,7 +112,7 @@ const DateInput = styled.input`
   border-radius: 8px;
   font-size: 14px;
   outline: none;
-  
+
   &:focus {
     border-color: #3b82f6;
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
@@ -116,31 +124,24 @@ const Button = styled.button`
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  border: none;
   border-radius: 8px;
   font-weight: 500;
   font-size: 14px;
   cursor: pointer;
   transition: all 0.2s;
-  
-  ${props => props.outline && `
-    background: transparent;
-    color: #6b7280;
-    border: 1px solid #e5e7eb;
-    
-    &:hover {
-      background: #f3f4f6;
-    }
-  `}
-  
-  ${props => props.primary && `
-    background: #3b82f6;
-    color: white;
-    
-    &:hover {
-      background: #2563eb;
-    }
-  `}
+
+  background: transparent;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+
+  &:hover {
+    background: #f3f4f6;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 `;
 
 const TableWrapper = styled.div`
@@ -173,7 +174,7 @@ const Tbody = styled.tbody`
   tr {
     border-bottom: 1px solid #f3f4f6;
     transition: background 0.15s;
-    
+
     &:hover {
       background: #f9fafb;
     }
@@ -195,50 +196,64 @@ const ActionBadge = styled.span`
   border-radius: 12px;
   font-size: 12px;
   font-weight: 500;
-  
-  ${props => {
-    switch(props.action) {
+
+  ${({ action }) => {
+    switch (action) {
       case 'CREATE':
         return `
           background: #d1fae5;
           color: #065f46;
         `;
+
       case 'UPDATE':
         return `
           background: #dbeafe;
           color: #1e40af;
         `;
+
       case 'DELETE':
         return `
           background: #fee2e2;
           color: #991b1b;
         `;
+
       case 'VIEW':
         return `
           background: #e0e7ff;
           color: #3730a3;
         `;
+
       case 'LOGIN':
       case 'LOGOUT':
         return `
           background: #fef3c7;
           color: #92400e;
         `;
+
       case 'STOCK_ENTRY':
         return `
           background: #d1fae5;
           color: #065f46;
         `;
+
       case 'STOCK_OUTPUT':
         return `
           background: #fef3c7;
           color: #92400e;
         `;
+
       case 'INVENTORY':
         return `
           background: #ede9fe;
           color: #5b21b6;
         `;
+
+      case 'ADJUSTMENT':
+        return `
+          background: #fce7f3;
+          color: #9d174d;
+        `;
+
       default:
         return `
           background: #f3f4f6;
@@ -252,6 +267,7 @@ const UserInfo = styled.div`
   .name {
     font-weight: 500;
   }
+
   .email {
     font-size: 12px;
     color: #6b7280;
@@ -259,7 +275,8 @@ const UserInfo = styled.div`
 `;
 
 const DescriptionCell = styled.div`
-  max-width: 200px;
+  max-width: 250px;
+
   .text {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -271,17 +288,17 @@ const EmptyState = styled.div`
   text-align: center;
   padding: 60px 20px;
   color: #6b7280;
-  
+
   .icon {
     color: #d1d5db;
     margin-bottom: 16px;
   }
-  
+
   h3 {
     margin: 0 0 8px;
     color: #1f2937;
   }
-  
+
   p {
     margin: 0;
     font-size: 14px;
@@ -295,6 +312,8 @@ const Pagination = styled.div`
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid #e5e7eb;
+  gap: 16px;
+  flex-wrap: wrap;
 `;
 
 const PageInfo = styled.span`
@@ -309,32 +328,58 @@ const PageButtons = styled.div`
 
 const PageButton = styled.button`
   padding: 6px 12px;
-  border: 1px solid ${props => props.active ? '#3b82f6' : '#d1d5db'};
+  border: 1px solid ${({ active }) =>
+    active ? '#3b82f6' : '#d1d5db'};
   border-radius: 6px;
-  background: ${props => props.active ? '#3b82f6' : 'white'};
-  color: ${props => props.active ? 'white' : '#1f2937'};
+  background: ${({ active }) =>
+    active ? '#3b82f6' : 'white'};
+  color: ${({ active }) =>
+    active ? 'white' : '#1f2937'};
   cursor: pointer;
   transition: all 0.2s;
-  
+
   &:hover:not(:disabled) {
-    background: ${props => props.active ? '#2563eb' : '#f3f4f6'};
+    background: ${({ active }) =>
+      active ? '#2563eb' : '#f3f4f6'};
   }
-  
+
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
 `;
 
+const DetailButton = styled.button`
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  color: #3b82f6;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #eff6ff;
+  }
+`;
+
+
+/* =========================================================
+   COMPONENT
+========================================================= */
+
 const AuditLogList = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [searchTerm, setSearchTerm] = useState('');
   const [filterAction, setFilterAction] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 20,
@@ -342,47 +387,130 @@ const AuditLogList = () => {
   });
 
   const debouncedSearch = useDebounce(searchTerm, 500);
-  const isAdmin = user?.role === 'ADMIN' || user?.is_superuser;
 
-  useEffect(() => {
-    if (isAdmin) {
-      fetchLogs();
+  /*
+   * Backend :
+   * ADMIN       → autorisé
+   * AUDITOR     → autorisé
+   * SUPERUSER   → autorisé
+   */
+  const hasAuditAccess =
+    user?.is_superuser ||
+    user?.role === 'ADMIN' ||
+    user?.role === 'AUDITOR';
+
+
+  /* =======================================================
+     FETCH LOGS
+  ======================================================= */
+
+  const fetchLogs = useCallback(async () => {
+    if (!hasAuditAccess) {
+      setLoading(false);
+      return;
     }
-  }, [debouncedSearch, filterAction, startDate, endDate, pagination.page]);
 
-  const fetchLogs = async () => {
     setLoading(true);
+
     try {
       const params = {
-        search: debouncedSearch,
         page: pagination.page,
         page_size: pagination.pageSize,
       };
-      
+
+      /*
+       * Ton backend utilise :
+       * description=...
+       *
+       * et non search=...
+       */
+      if (debouncedSearch.trim()) {
+        params.description = debouncedSearch.trim();
+      }
+
+      /*
+       * Action
+       */
       if (filterAction) {
         params.action = filterAction;
       }
-      
+
+      /*
+       * Date début
+       */
       if (startDate) {
-        params.created_at_after = startDate;
+        params.date_from = `${startDate}T00:00:00`;
       }
-      
+
+      /*
+       * Date fin
+       */
       if (endDate) {
-        params.created_at_before = endDate;
+        params.date_to = `${endDate}T23:59:59`;
       }
-      
-      const data = await ApiService.get(endpoints.AUDIT_ENDPOINTS.LIST, params);
-      setLogs(data.results || data);
-      setPagination(prev => ({
+
+      const data = await ApiService.get(
+        endpoints.AUDIT_ENDPOINTS.LIST,
+        params
+      );
+
+      /*
+       * DRF pagination
+       *
+       * {
+       *   count: 100,
+       *   next: "...",
+       *   previous: null,
+       *   results: [...]
+       * }
+       */
+
+      const results = Array.isArray(data)
+        ? data
+        : data?.results || [];
+
+      setLogs(results);
+
+      setPagination((prev) => ({
         ...prev,
-        total: data.count || data.length,
+        total: Array.isArray(data)
+          ? data.length
+          : data?.count || 0,
       }));
+
     } catch (error) {
-      console.error('Error fetching audit logs:', error);
+      console.error(
+        'Erreur lors du chargement des journaux d’audit :',
+        error
+      );
+
+      setLogs([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [
+    hasAuditAccess,
+    debouncedSearch,
+    filterAction,
+    startDate,
+    endDate,
+    pagination.page,
+    pagination.pageSize,
+  ]);
+
+
+  /* =======================================================
+     EFFECT
+  ======================================================= */
+
+  useEffect(() => {
+    fetchLogs();
+  }, [fetchLogs]);
+
+
+  /* =======================================================
+     ACTION LABEL
+  ======================================================= */
 
   const getActionLabel = (action) => {
     const labels = {
@@ -390,6 +518,8 @@ const AuditLogList = () => {
       UPDATE: 'Modification',
       DELETE: 'Suppression',
       VIEW: 'Consultation',
+      EXPORT: 'Exportation',
+      IMPORT: 'Importation',
       LOGIN: 'Connexion',
       LOGOUT: 'Déconnexion',
       STOCK_ENTRY: 'Entrée stock',
@@ -397,15 +527,23 @@ const AuditLogList = () => {
       INVENTORY: 'Inventaire',
       ADJUSTMENT: 'Ajustement',
     };
+
     return labels[action] || action;
   };
 
+
+  /* =======================================================
+     ACTION ICON
+  ======================================================= */
+
   const getActionIcon = (action) => {
     const icons = {
-      CREATE: '📝',
+      CREATE: '➕',
       UPDATE: '✏️',
       DELETE: '🗑️',
       VIEW: '👁️',
+      EXPORT: '📤',
+      IMPORT: '📥',
       LOGIN: '🔐',
       LOGOUT: '🚪',
       STOCK_ENTRY: '📦',
@@ -413,210 +551,652 @@ const AuditLogList = () => {
       INVENTORY: '📋',
       ADJUSTMENT: '⚖️',
     };
-    return icons[action] || '📌';
+
+    return icons[action] || '📝';
   };
 
-  if (!isAdmin) {
+
+  /* =======================================================
+     ACCESS DENIED
+  ======================================================= */
+
+  if (!hasAuditAccess) {
     return (
       <Container>
         <EmptyState>
-          <Activity className="icon" size={48} />
+          <Activity
+            className="icon"
+            size={48}
+          />
+
           <h3>Accès restreint</h3>
-          <p>Seuls les administrateurs peuvent consulter les journaux d'audit.</p>
+
+          <p>
+            Seuls les administrateurs et les auditeurs
+            peuvent consulter les journaux d’audit.
+          </p>
         </EmptyState>
       </Container>
     );
   }
 
-  const totalPages = Math.ceil(pagination.total / pagination.pageSize);
+
+  /* =======================================================
+     PAGINATION
+  ======================================================= */
+
+  const totalPages = Math.ceil(
+    pagination.total / pagination.pageSize
+  );
+
+
+  const handlePageChange = (page) => {
+    if (
+      page < 1 ||
+      page > totalPages ||
+      page === pagination.page
+    ) {
+      return;
+    }
+
+    setPagination((prev) => ({
+      ...prev,
+      page,
+    }));
+  };
+
+
+  /* =======================================================
+     RENDER
+  ======================================================= */
 
   return (
     <Container>
+
+      {/* =================================================
+          HEADER
+      ================================================= */}
+
       <Header>
+
         <Title>
-          <Activity size={24} color="#3b82f6" />
-          Journal d'audit
-          <TitleBadge>{pagination.total}</TitleBadge>
+          <Activity
+            size={24}
+            color="#3b82f6"
+          />
+
+          Journal d’audit
+
+          <TitleBadge>
+            {pagination.total}
+          </TitleBadge>
         </Title>
+
+
         <Actions>
+
+          {/* SEARCH */}
+
           <SearchBar>
-            <Search size={18} color="#6b7280" />
-            <SearchInput 
-              placeholder="Rechercher par description..." 
+
+            <Search
+              size={18}
+              color="#6b7280"
+            />
+
+            <SearchInput
+              placeholder="Rechercher par description..."
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
-                setPagination(prev => ({ ...prev, page: 1 }));
+
+                setPagination((prev) => ({
+                  ...prev,
+                  page: 1,
+                }));
               }}
             />
+
           </SearchBar>
-          <FilterSelect 
-            value={filterAction} 
+
+
+          {/* ACTION FILTER */}
+
+          <FilterSelect
+            value={filterAction}
             onChange={(e) => {
               setFilterAction(e.target.value);
-              setPagination(prev => ({ ...prev, page: 1 }));
+
+              setPagination((prev) => ({
+                ...prev,
+                page: 1,
+              }));
             }}
           >
-            <option value="">Toutes les actions</option>
-            <option value="CREATE">Création</option>
-            <option value="UPDATE">Modification</option>
-            <option value="DELETE">Suppression</option>
-            <option value="VIEW">Consultation</option>
-            <option value="LOGIN">Connexion</option>
-            <option value="LOGOUT">Déconnexion</option>
-            <option value="STOCK_ENTRY">Entrée stock</option>
-            <option value="STOCK_OUTPUT">Sortie stock</option>
-            <option value="INVENTORY">Inventaire</option>
+
+            <option value="">
+              Toutes les actions
+            </option>
+
+            <option value="CREATE">
+              Création
+            </option>
+
+            <option value="UPDATE">
+              Modification
+            </option>
+
+            <option value="DELETE">
+              Suppression
+            </option>
+
+            <option value="VIEW">
+              Consultation
+            </option>
+
+            <option value="EXPORT">
+              Exportation
+            </option>
+
+            <option value="IMPORT">
+              Importation
+            </option>
+
+            <option value="LOGIN">
+              Connexion
+            </option>
+
+            <option value="LOGOUT">
+              Déconnexion
+            </option>
+
+            <option value="STOCK_ENTRY">
+              Entrée stock
+            </option>
+
+            <option value="STOCK_OUTPUT">
+              Sortie stock
+            </option>
+
+            <option value="INVENTORY">
+              Inventaire
+            </option>
+
+            <option value="ADJUSTMENT">
+              Ajustement
+            </option>
+
           </FilterSelect>
+
+
+          {/* START DATE */}
+
           <DateInput
             type="date"
             value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            placeholder="Date début"
+            onChange={(e) => {
+              setStartDate(e.target.value);
+
+              setPagination((prev) => ({
+                ...prev,
+                page: 1,
+              }));
+            }}
           />
+
+
+          {/* END DATE */}
+
           <DateInput
             type="date"
             value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            placeholder="Date fin"
+            onChange={(e) => {
+              setEndDate(e.target.value);
+
+              setPagination((prev) => ({
+                ...prev,
+                page: 1,
+              }));
+            }}
           />
-          <Button outline onClick={fetchLogs}>
-            <RefreshCw size={16} /> Rafraîchir
+
+
+          {/* REFRESH */}
+
+          <Button
+            type="button"
+            onClick={fetchLogs}
+            disabled={loading}
+          >
+
+            <RefreshCw
+              size={16}
+              className={loading ? 'spin' : ''}
+            />
+
+            Rafraîchir
+
           </Button>
+
         </Actions>
+
       </Header>
 
+
+      {/* =================================================
+          LOADING
+      ================================================= */}
+
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#6b7280' }}>
-          Chargement des logs...
+
+        <div
+          style={{
+            textAlign: 'center',
+            padding: '40px',
+            color: '#6b7280',
+          }}
+        >
+          Chargement des journaux d’audit...
         </div>
+
       ) : logs.length === 0 ? (
+
+        /* =================================================
+           EMPTY
+        ================================================= */
+
         <EmptyState>
-          <FileText className="icon" size={48} />
-          <h3>Aucun log trouvé</h3>
+
+          <FileText
+            className="icon"
+            size={48}
+          />
+
+          <h3>
+            Aucun journal trouvé
+          </h3>
+
           <p>
-            {searchTerm || filterAction || startDate || endDate
-              ? 'Essayez avec d\'autres critères de recherche'
-              : 'Aucune activité enregistrée pour le moment'}
+
+            {searchTerm ||
+            filterAction ||
+            startDate ||
+            endDate
+
+              ? 'Essayez avec d’autres critères de recherche.'
+
+              : 'Aucune activité enregistrée pour le moment.'
+            }
+
           </p>
+
         </EmptyState>
+
       ) : (
+
+        /* =================================================
+           TABLE
+        ================================================= */
+
         <>
+
           <TableWrapper>
+
             <Table>
+
               <Thead>
+
                 <tr>
-                  <Th>Action</Th>
-                  <Th>Utilisateur</Th>
-                  <Th>Description</Th>
-                  <Th>IP</Th>
-                  <Th>Date/Heure</Th>
-                  <Th style={{ textAlign: 'right' }}>Détails</Th>
+
+                  <Th>
+                    Action
+                  </Th>
+
+                  <Th>
+                    Utilisateur
+                  </Th>
+
+                  <Th>
+                    Description
+                  </Th>
+
+                  <Th>
+                    Objet
+                  </Th>
+
+                  <Th>
+                    IP
+                  </Th>
+
+                  <Th>
+                    Date / Heure
+                  </Th>
+
+                  <Th
+                    style={{
+                      textAlign: 'right',
+                    }}
+                  >
+                    Détails
+                  </Th>
+
                 </tr>
+
               </Thead>
+
+
               <Tbody>
+
                 {logs.map((log) => (
+
                   <tr key={log.id}>
+
+                    {/* ACTION */}
+
                     <Td>
-                      <ActionBadge action={log.action}>
-                        {getActionIcon(log.action)} {getActionLabel(log.action)}
+
+                      <ActionBadge
+                        action={log.action}
+                      >
+
+                        {getActionIcon(log.action)}
+
+                        {getActionLabel(log.action)}
+
                       </ActionBadge>
+
                     </Td>
+
+
+                    {/* USER */}
+
                     <Td>
+
                       <UserInfo>
-                        <div className="name">{log.user_detail?.full_name || log.user_detail?.email || 'Système'}</div>
-                        <div className="email">{log.user_detail?.email || ''}</div>
-                      </UserInfo>
-                    </Td>
-                    <Td>
-                      <DescriptionCell>
-                        <div className="text" title={log.description}>
-                          {log.description}
+
+                        <div className="name">
+
+                          {log.user_email ||
+                            'Système'}
+
                         </div>
-                      </DescriptionCell>
+
+                        {log.user && (
+                          <div className="email">
+                            ID utilisateur : {log.user}
+                          </div>
+                        )}
+
+                      </UserInfo>
+
                     </Td>
+
+
+                    {/* DESCRIPTION */}
+
                     <Td>
-                      <span style={{ fontFamily: 'monospace', fontSize: '13px' }}>
+
+                      <DescriptionCell>
+
+                        <div
+                          className="text"
+                          title={log.description}
+                        >
+                          {log.description || '-'}
+                        </div>
+
+                      </DescriptionCell>
+
+                    </Td>
+
+
+                    {/* OBJECT */}
+
+                    <Td>
+
+                      {log.object_type ? (
+                        <div>
+
+                          <div
+                            style={{
+                              fontWeight: 500,
+                              textTransform: 'capitalize',
+                            }}
+                          >
+                            {log.object_type}
+                          </div>
+
+                          <div
+                            style={{
+                              fontSize: '12px',
+                              color: '#6b7280',
+                            }}
+                          >
+                            #{log.object_id}
+                          </div>
+
+                        </div>
+                      ) : (
+                        '-'
+                      )}
+
+                    </Td>
+
+
+                    {/* IP */}
+
+                    <Td>
+
+                      <span
+                        style={{
+                          fontFamily: 'monospace',
+                          fontSize: '13px',
+                        }}
+                      >
                         {log.ip_address || '-'}
                       </span>
+
                     </Td>
+
+
+                    {/* DATE */}
+
                     <Td>
-                      <div style={{ fontSize: '13px' }}>
-                        {new Date(log.created_at).toLocaleDateString('fr-FR')}
-                      </div>
-                      <div style={{ fontSize: '12px', color: '#6b7280' }}>
-                        {new Date(log.created_at).toLocaleTimeString('fr-FR')}
-                      </div>
+
+                      {log.created_at ? (
+                        <>
+                          <div
+                            style={{
+                              fontSize: '13px',
+                            }}
+                          >
+                            {new Date(
+                              log.created_at
+                            ).toLocaleDateString(
+                              'fr-FR'
+                            )}
+                          </div>
+
+                          <div
+                            style={{
+                              fontSize: '12px',
+                              color: '#6b7280',
+                            }}
+                          >
+                            {new Date(
+                              log.created_at
+                            ).toLocaleTimeString(
+                              'fr-FR'
+                            )}
+                          </div>
+                        </>
+                      ) : (
+                        '-'
+                      )}
+
                     </Td>
-                    <Td style={{ textAlign: 'right' }}>
-                      <button
-                        onClick={() => navigate(`/audits/${log.id}`)}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          padding: '6px',
-                          borderRadius: '6px',
-                          color: '#3b82f6',
-                          transition: 'all 0.2s',
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = '#eff6ff'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'none'}
+
+
+                    {/* DETAIL */}
+
+                    <Td
+                      style={{
+                        textAlign: 'right',
+                      }}
+                    >
+
+                      <DetailButton
+                        type="button"
+                        title="Voir les détails"
+                        onClick={() =>
+                          navigate(
+                            `/audits/${log.id}`
+                          )
+                        }
                       >
+
                         <Eye size={16} />
-                      </button>
+
+                      </DetailButton>
+
                     </Td>
+
                   </tr>
+
                 ))}
+
               </Tbody>
+
             </Table>
+
           </TableWrapper>
 
+
+          {/* =================================================
+              PAGINATION
+          ================================================= */}
+
           {pagination.total > pagination.pageSize && (
+
             <Pagination>
+
               <PageInfo>
-                Affichage {((pagination.page - 1) * pagination.pageSize) + 1} -{' '}
-                {Math.min(pagination.page * pagination.pageSize, pagination.total)} sur {pagination.total}
+
+                Affichage{' '}
+
+                {(
+                  (pagination.page - 1) *
+                  pagination.pageSize
+                ) + 1}
+
+                {' - '}
+
+                {Math.min(
+                  pagination.page *
+                    pagination.pageSize,
+                  pagination.total
+                )}
+
+                {' sur '}
+
+                {pagination.total}
+
               </PageInfo>
+
+
               <PageButtons>
+
                 <PageButton
-                  onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
-                  disabled={pagination.page === 1}
+                  type="button"
+                  onClick={() =>
+                    handlePageChange(
+                      pagination.page - 1
+                    )
+                  }
+                  disabled={
+                    pagination.page === 1
+                  }
                 >
                   Précédent
                 </PageButton>
-                {[...Array(Math.min(totalPages, 5))].map((_, i) => {
-                  let pageNum;
-                  if (totalPages <= 5) {
-                    pageNum = i + 1;
-                  } else if (pagination.page <= 3) {
-                    pageNum = i + 1;
-                  } else if (pagination.page >= totalPages - 2) {
-                    pageNum = totalPages - 4 + i;
-                  } else {
-                    pageNum = pagination.page - 2 + i;
+
+
+                {Array.from(
+                  {
+                    length: Math.min(
+                      totalPages,
+                      5
+                    ),
+                  },
+                  (_, index) => {
+
+                    let pageNum;
+
+                    if (totalPages <= 5) {
+                      pageNum = index + 1;
+                    } else if (
+                      pagination.page <= 3
+                    ) {
+                      pageNum = index + 1;
+                    } else if (
+                      pagination.page >=
+                      totalPages - 2
+                    ) {
+                      pageNum =
+                        totalPages - 4 + index;
+                    } else {
+                      pageNum =
+                        pagination.page -
+                        2 +
+                        index;
+                    }
+
+                    return (
+                      <PageButton
+                        type="button"
+                        key={pageNum}
+                        active={
+                          pageNum ===
+                          pagination.page
+                        }
+                        onClick={() =>
+                          handlePageChange(
+                            pageNum
+                          )
+                        }
+                      >
+                        {pageNum}
+                      </PageButton>
+                    );
                   }
-                  return (
-                    <PageButton
-                      key={pageNum}
-                      active={pageNum === pagination.page}
-                      onClick={() => setPagination(prev => ({ ...prev, page: pageNum }))}
-                    >
-                      {pageNum}
-                    </PageButton>
-                  );
-                })}
+                )}
+
+
                 <PageButton
-                  onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
-                  disabled={pagination.page === totalPages}
+                  type="button"
+                  onClick={() =>
+                    handlePageChange(
+                      pagination.page + 1
+                    )
+                  }
+                  disabled={
+                    pagination.page ===
+                    totalPages
+                  }
                 >
                   Suivant
                 </PageButton>
+
               </PageButtons>
+
             </Pagination>
+
           )}
+
         </>
+
       )}
+
     </Container>
   );
 };

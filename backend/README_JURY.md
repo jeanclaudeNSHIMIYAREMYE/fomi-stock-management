@@ -1,11 +1,11 @@
-# FOMI Stock Management — démonstration jury
+# FOMI Stock Management — démonstration Devant Le jury
 
 ## Installation rapide
 
 1. Créer `.env` à partir de `.env.example`.
 2. Installer les dépendances : `pip install -r requirements.txt`.
 3. Créer les tables : `python manage.py migrate`.
-4. Charger les 15 données FOMI par table métier : `python manage.py shell < seed_fomi_15.py`.
+4. Charger les 30 données FOMI par table métier : `python manage.py shell < seed_fomi_30.py`.
 5. Démarrer : `python manage.py runserver`.
 
 ## Parcours conseillé devant le jury
@@ -20,7 +20,11 @@
 
 ## Rôles
 
-- `ADMIN` : administration complète, utilisateurs et paramètres.
+- `ADMIN` : administration complète, utilisateurs et profile.
 - `STOREKEEPER` : entrées, sorties et inventaires.
 - `RESPONSIBLE` : consultation et rapports.
 - `AUDITOR` : consultation, rapports et journal d'audit.
+
+
+NB:
+StockEntry et StockOutput font évoluer le stock, tandis qu'Inventory vérifie et fiabilise ce que ces deux tables ont produit — c'est le mécanisme de contrôle qualité de tout ton système de gestion de stock.

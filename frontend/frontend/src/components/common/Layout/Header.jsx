@@ -826,7 +826,7 @@ const Header = ({
       case 'ADMIN':
         return 'Administrateur';
 
-      case 'MANAGER':
+      case 'RESPONSIBLE':
         return 'Manager';
 
       case 'STOREKEEPER':
@@ -1036,27 +1036,9 @@ const Header = ({
               </DropdownItem>
 
 
-              {/* =================================================
-                  PARAMETRES
-              ================================================= */}
+             
 
-              <DropdownItem
-                onClick={() => {
-
-                  setShowMenu(false);
-
-                  navigate('/settings');
-
-                }}
-              >
-
-                <Settings size={16} />
-
-                Paramètres
-
-              </DropdownItem>
-
-
+  
               {/* =================================================
                   LOGOUT
               ================================================= */}

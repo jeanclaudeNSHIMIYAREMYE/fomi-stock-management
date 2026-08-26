@@ -9,8 +9,8 @@ from common.choices import StatusChoices
 
 class AuditLog(BaseModel):
     """
-    Modèle pour la traçabilité des actions effectuées
-    dans l'application.
+    Journal de traçabilité de toutes les actions
+    effectuées dans l'application.
     """
 
     class Action(models.TextChoices):
@@ -35,13 +35,13 @@ class AuditLog(BaseModel):
 
     content_type = models.ForeignKey(
         ContentType,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
         verbose_name="Type d'objet",
     )
 
-    object_id = models.PositiveIntegerField(
+    object_id = models.PositiveBigIntegerField(
         null=True,
         blank=True,
         verbose_name="ID de l'objet",
@@ -67,34 +67,34 @@ class AuditLog(BaseModel):
     )
 
     changes = models.JSONField(
-        blank=True,
         null=True,
+        blank=True,
         verbose_name="Changements",
     )
 
     ip_address = models.GenericIPAddressField(
-        blank=True,
         null=True,
+        blank=True,
         verbose_name="Adresse IP",
     )
 
     user_agent = models.TextField(
-        blank=True,
         null=True,
+        blank=True,
         verbose_name="User Agent",
     )
 
     request_method = models.CharField(
         max_length=10,
-        blank=True,
         null=True,
+        blank=True,
         verbose_name="Méthode HTTP",
     )
 
     request_path = models.CharField(
         max_length=255,
-        blank=True,
         null=True,
+        blank=True,
         verbose_name="Chemin de la requête",
     )
 
@@ -117,10 +117,16 @@ class AuditLog(BaseModel):
             models.Index(fields=["user"]),
             models.Index(fields=["created_at"]),
             models.Index(fields=["ip_address"]),
+            
         ]
+        
 
     def __str__(self):
-        username = self.user.email if self.user else "Utilisateur supprimé"
+        username = (
+            self.user.email
+            if self.user
+            else "Utilisateur supprimé"
+        )
 
         return (
             f"{self.action} - "
@@ -130,10 +136,6 @@ class AuditLog(BaseModel):
 
     @property
     def action_display(self):
-        """
-        Retourne l'action avec une icône.
-        """
-
         action_icons = {
             "CREATE": "➕",
             "UPDATE": "✏️",
@@ -151,7 +153,7 @@ class AuditLog(BaseModel):
 
         icon = action_icons.get(
             self.action,
-            "📝"
+            "📝",
         )
 
         return f"{icon} {self.get_action_display()}"

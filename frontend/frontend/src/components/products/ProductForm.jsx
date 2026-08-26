@@ -10,7 +10,7 @@ import { toast } from 'react-toastify';
 // STYLED COMPONENTS
 // ============================================================
 
-const Container = styled.div`  // ← IMPORTANT: Container doit être défini
+const Container = styled.div`
   background: white;
   padding: 30px;
   border-radius: 12px;
@@ -308,7 +308,6 @@ const ProductForm = () => {
         ApiService.get(endpoints.SUPPLIER_ENDPOINTS.LIST, { page_size: 100 }),
       ]);
       
-      // ✅ CORRECTION: Vérifier que les données sont des tableaux
       setCategories(Array.isArray(categoriesData) ? categoriesData : categoriesData?.results || []);
       setUnits(Array.isArray(unitsData) ? unitsData : unitsData?.results || []);
       setSuppliers(Array.isArray(suppliersData) ? suppliersData : suppliersData?.results || []);
@@ -321,6 +320,16 @@ const ProductForm = () => {
     }
   };
 
+  // ✅ CORRECTION : normalise category/unit/supplier en ID simple.
+  // Si l'API de détail renvoie un objet imbriqué (ex: { id: 3, name: "..." })
+  // au lieu d'un ID brut, on l'extrait ici pour éviter de renvoyer un objet
+  // complet lors du PATCH (cause fréquente de 400 "Expected pk value").
+  const toId = (value) => {
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'object') return value.id ?? '';
+    return value;
+  };
+
   const fetchProduct = async () => {
     try {
       const data = await ApiService.get(endpoints.PRODUCT_ENDPOINTS.DETAIL(id));
@@ -328,9 +337,9 @@ const ProductForm = () => {
         name: data.name || '',
         reference: data.reference || '',
         description: data.description || '',
-        category: data.category || '',
-        unit: data.unit || '',
-        supplier: data.supplier || '',
+        category: toId(data.category),
+        unit: toId(data.unit),
+        supplier: toId(data.supplier),
         unit_price: data.unit_price || '',
         min_stock_threshold: data.min_stock_threshold || '',
         max_stock_threshold: data.max_stock_threshold || '',
@@ -417,13 +426,25 @@ const ProductForm = () => {
         min_stock_threshold: parseInt(formData.min_stock_threshold) || 0,
         max_stock_threshold: parseInt(formData.max_stock_threshold) || 0,
         weight: formData.weight ? parseFloat(formData.weight) : null,
+        // ✅ CORRECTION PRINCIPALE : les relations (FK) optionnelles
+        // doivent être envoyées en `null`, jamais en chaîne vide ''.
+        // DRF rejette '' avec 400 "Incorrect type. Expected pk value,
+        // received str." pour un PrimaryKeyRelatedField.
+        category: formData.category || null,
+        unit: formData.unit || null,
+        supplier: formData.supplier || null,
       };
 
       let response;
       if (imageFile) {
         const formDataWithImage = new FormData();
         Object.keys(data).forEach(key => {
-          formDataWithImage.append(key, data[key]);
+          const val = data[key];
+          // FormData convertit tout en chaîne : null deviendrait la
+          // chaîne "null". On omet donc les clés null/undefined pour
+          // que le backend les traite comme "non fournies".
+          if (val === null || val === undefined) return;
+          formDataWithImage.append(key, val);
         });
         formDataWithImage.append('image', imageFile);
         
@@ -444,10 +465,20 @@ const ProductForm = () => {
       navigate('/products');
     } catch (error) {
       console.error('Error saving product:', error);
-      if (error.response?.data) {
-        setErrors(error.response.data);
+      // ✅ CORRECTION : on affiche le détail exact renvoyé par le backend
+      // (nom du champ + message) au lieu d'un toast générique, pour
+      // diagnostiquer immédiatement une erreur 400 sans ouvrir Network.
+      const backendErrors = error.response?.data;
+      if (backendErrors && typeof backendErrors === 'object') {
+        setErrors(backendErrors);
+        const firstField = Object.keys(backendErrors)[0];
+        const firstMessage = Array.isArray(backendErrors[firstField])
+          ? backendErrors[firstField][0]
+          : backendErrors[firstField];
+        toast.error(`${firstField} : ${firstMessage}`);
+      } else {
+        toast.error('Erreur lors de l\'enregistrement du produit');
       }
-      toast.error('Erreur lors de l\'enregistrement du produit');
     } finally {
       setLoading(false);
     }
@@ -565,6 +596,7 @@ const ProductForm = () => {
               <option key={sup.id} value={sup.id}>{sup.name}</option>
             ))}
           </Select>
+          {errors.supplier && <ErrorText>{errors.supplier}</ErrorText>}
         </FormGroup>
 
         <FormRow>
@@ -596,6 +628,7 @@ const ProductForm = () => {
               placeholder="1234567890123"
               disabled={loading}
             />
+            {errors.barcode && <ErrorText>{errors.barcode}</ErrorText>}
           </FormGroup>
         </FormRow>
 

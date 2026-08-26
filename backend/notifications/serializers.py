@@ -1,17 +1,21 @@
 from rest_framework import serializers
 
-from .models import Notification
+from .models import Notification, NotificationPreference
 
 
 class NotificationSerializer(serializers.ModelSerializer):
+    type_display = serializers.CharField(
+        source="get_type_display",
+        read_only=True,
+    )
 
     class Meta:
         model = Notification
 
         fields = [
             "id",
-            "user",
             "type",
+            "type_display",
             "title",
             "message",
             "is_read",
@@ -19,17 +23,32 @@ class NotificationSerializer(serializers.ModelSerializer):
             "link",
             "metadata",
             "created_at",
-            "updated_at",
-            "created_by",
-            "updated_by",
         ]
 
         read_only_fields = [
             "id",
-            "user",
+            "type_display",
+            "is_read",
             "read_at",
             "created_at",
+        ]
+        
+class NotificationPreferenceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = NotificationPreference
+
+        fields = [
+            "email_notifications",
+            "stock_alerts",
+            "low_stock_alert",
+            "high_stock_alert",
+            "system_updates",
+            "marketing_emails",
+            "created_at",
             "updated_at",
-            "created_by",
-            "updated_by",
+        ]
+
+        read_only_fields = [
+            "created_at",
+            "updated_at",
         ]

@@ -87,6 +87,15 @@ class StockEntryViewSet(
         "-created_at",
     ]
 
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        from notifications.services import NotificationService
+        entry = serializer.instance
+        product = entry.product
+        NotificationService.send_stock_entry_notification(entry, self.request.user)
+        if product.is_high_stock:
+            NotificationService.send_high_stock_notification(product)
+
     # ========================================================
     # LOOKUP
     # ========================================================

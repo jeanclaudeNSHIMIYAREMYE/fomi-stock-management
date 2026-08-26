@@ -88,6 +88,15 @@ class StockOutputViewSet(
         "-created_at",
     ]
 
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        from notifications.services import NotificationService
+        output = serializer.instance
+        product = output.product
+        NotificationService.send_stock_output_notification(output, self.request.user)
+        if product.stock_quantity <= 0 or product.is_low_stock:
+            NotificationService.send_low_stock_notification(product)
+
     # ========================================================
     # LOOKUP
     # ========================================================

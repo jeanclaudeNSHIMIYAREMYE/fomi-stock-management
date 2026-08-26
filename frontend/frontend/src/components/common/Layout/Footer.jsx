@@ -1,15 +1,20 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
+
 import {
   Heart,
-  Github,
-  Twitter,
-  Linkedin,
   ShieldCheck,
   Package,
-  ArrowUp
+  ArrowUp,
 } from 'lucide-react';
+
+import {
+  FaGithub,
+  FaTwitter,
+  FaLinkedin,
+} from 'react-icons/fa';
+
 
 /* =========================================================
    ANIMATIONS
@@ -61,6 +66,7 @@ const shimmer = keyframes`
   }
 `;
 
+
 /* =========================================================
    FOOTER
 ========================================================= */
@@ -68,8 +74,8 @@ const shimmer = keyframes`
 const FooterContainer = styled.footer`
   position: relative;
 
+  width: 100%;
   margin-top: 30px;
-
   padding: 0;
 
   background: linear-gradient(
@@ -80,7 +86,6 @@ const FooterContainer = styled.footer`
   );
 
   border: 1px solid #e2e8f0;
-
   border-radius: 16px;
 
   overflow: hidden;
@@ -91,7 +96,7 @@ const FooterContainer = styled.footer`
 
   animation: ${fadeUp} 0.5s ease;
 
-  /* Ligne décorative supérieure */
+  box-sizing: border-box;
 
   &::before {
     content: '';
@@ -118,20 +123,22 @@ const FooterContainer = styled.footer`
   }
 `;
 
+
 /* =========================================================
-   MAIN FOOTER
+   FOOTER MAIN
 ========================================================= */
 
 const FooterMain = styled.div`
   display: flex;
 
   align-items: center;
-
   justify-content: space-between;
 
   gap: 25px;
 
   padding: 22px 26px;
+
+  box-sizing: border-box;
 
   @media (max-width: 850px) {
     flex-direction: column;
@@ -141,6 +148,7 @@ const FooterMain = styled.div`
     padding: 24px 20px;
   }
 `;
+
 
 /* =========================================================
    BRAND
@@ -157,6 +165,8 @@ const FooterBrand = styled.div`
 
   @media (max-width: 850px) {
     justify-content: center;
+
+    min-width: auto;
   }
 `;
 
@@ -165,6 +175,7 @@ const BrandIcon = styled.div`
   height: 42px;
 
   display: flex;
+
   align-items: center;
   justify-content: center;
 
@@ -178,7 +189,7 @@ const BrandIcon = styled.div`
     #4f46e5
   );
 
-  color: white;
+  color: #ffffff;
 
   box-shadow:
     0 6px 16px rgba(37, 99, 235, 0.25);
@@ -215,6 +226,8 @@ const BrandName = styled.div`
 
   color: #0f172a;
 
+  white-space: nowrap;
+
   span {
     background: linear-gradient(
       135deg,
@@ -223,7 +236,13 @@ const BrandName = styled.div`
     );
 
     -webkit-background-clip: text;
+    background-clip: text;
+
     -webkit-text-fill-color: transparent;
+  }
+
+  @media (max-width: 450px) {
+    white-space: normal;
   }
 `;
 
@@ -237,6 +256,7 @@ const BrandDescription = styled.span`
   font-weight: 500;
 `;
 
+
 /* =========================================================
    LINKS
 ========================================================= */
@@ -245,7 +265,6 @@ const FooterLinks = styled.nav`
   display: flex;
 
   align-items: center;
-
   justify-content: center;
 
   gap: 14px;
@@ -299,16 +318,29 @@ const FooterLink = styled(Link)`
       width: 100%;
     }
   }
+
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
 `;
 
 const FooterDivider = styled.span`
   width: 4px;
   height: 4px;
 
+  flex-shrink: 0;
+
   border-radius: 50%;
 
   background: #cbd5e1;
+
+  @media (max-width: 450px) {
+    display: none;
+  }
 `;
+
 
 /* =========================================================
    SOCIAL
@@ -343,10 +375,15 @@ const SocialLink = styled.a`
 
   text-decoration: none;
 
-  transition: all 0.25s ease;
+  transition:
+    color 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 
   &:hover {
-    color: white;
+    color: #ffffff;
 
     background: linear-gradient(
       135deg,
@@ -365,17 +402,22 @@ const SocialLink = styled.a`
   &:active {
     transform: scale(0.92);
   }
+
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+  }
 `;
 
+
 /* =========================================================
-   BOTTOM
+   FOOTER BOTTOM
 ========================================================= */
 
 const FooterBottom = styled.div`
   display: flex;
 
   align-items: center;
-
   justify-content: space-between;
 
   gap: 15px;
@@ -390,6 +432,8 @@ const FooterBottom = styled.div`
 
   font-size: 11px;
 
+  box-sizing: border-box;
+
   @media (max-width: 650px) {
     flex-direction: column;
 
@@ -399,11 +443,15 @@ const FooterBottom = styled.div`
   }
 `;
 
+
+/* =========================================================
+   COPYRIGHT
+========================================================= */
+
 const Copyright = styled.div`
   display: flex;
 
   align-items: center;
-
   justify-content: center;
 
   flex-wrap: wrap;
@@ -447,6 +495,11 @@ const VersionBadge = styled.span`
   letter-spacing: 0.03em;
 `;
 
+
+/* =========================================================
+   SECURITY
+========================================================= */
+
 const SecurityBadge = styled.div`
   display: flex;
 
@@ -465,6 +518,7 @@ const SecurityBadge = styled.div`
   }
 `;
 
+
 /* =========================================================
    BACK TO TOP
 ========================================================= */
@@ -473,7 +527,6 @@ const BackToTop = styled.button`
   position: absolute;
 
   right: 18px;
-
   bottom: 54px;
 
   width: 32px;
@@ -498,7 +551,12 @@ const BackToTop = styled.button`
 
   transform: translateY(5px);
 
-  transition: all 0.25s ease;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
 
   ${FooterContainer}:hover & {
     opacity: 1;
@@ -507,7 +565,7 @@ const BackToTop = styled.button`
   }
 
   &:hover {
-    color: white;
+    color: #ffffff;
 
     background: #2563eb;
 
@@ -516,10 +574,18 @@ const BackToTop = styled.button`
     transform: translateY(-2px) !important;
   }
 
+  &:focus-visible {
+    opacity: 1;
+
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+  }
+
   @media (max-width: 850px) {
     display: none;
   }
 `;
+
 
 /* =========================================================
    FOOTER COMPONENT
@@ -531,12 +597,18 @@ const Footer = () => {
   const appVersion =
     import.meta.env.VITE_APP_VERSION || '1.0.0';
 
+
+  /* =======================================================
+     RETOUR EN HAUT
+  ======================================================= */
+
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: 'smooth',
     });
   };
+
 
   return (
     <FooterContainer>
@@ -547,12 +619,17 @@ const Footer = () => {
 
       <FooterMain>
 
-        {/* Brand */}
+        {/* ===============================================
+            BRAND
+        ================================================ */}
 
         <FooterBrand>
 
           <BrandIcon>
-            <Package size={21} />
+            <Package
+              size={21}
+              strokeWidth={2}
+            />
           </BrandIcon>
 
           <BrandInfo>
@@ -570,9 +647,11 @@ const Footer = () => {
         </FooterBrand>
 
 
-        {/* Links */}
+        {/* ===============================================
+            LINKS
+        ================================================ */}
 
-        <FooterLinks>
+        <FooterLinks aria-label="Navigation du pied de page">
 
           <FooterLink to="/legal">
             Programmeur
@@ -581,19 +660,21 @@ const Footer = () => {
           <FooterDivider />
 
           <FooterLink to="/privacy">
-            Passionne
+            Passionné
           </FooterLink>
 
           <FooterDivider />
 
           <FooterLink to="/contact">
-            Contact:+25768504368
+            Contact : +257 68 50 43 68
           </FooterLink>
 
         </FooterLinks>
 
 
-        {/* Social */}
+        {/* ===============================================
+            SOCIAL
+        ================================================ */}
 
         <SocialLinks>
 
@@ -602,26 +683,31 @@ const Footer = () => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
+            title="GitHub"
           >
-            <Github size={16} />
+            <FaGithub size={16} />
           </SocialLink>
+
 
           <SocialLink
             href="https://twitter.com"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Twitter"
+            title="Twitter"
           >
-            <Twitter size={16} />
+            <FaTwitter size={16} />
           </SocialLink>
+
 
           <SocialLink
             href="https://linkedin.com"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
+            title="LinkedIn"
           >
-            <Linkedin size={16} />
+            <FaLinkedin size={16} />
           </SocialLink>
 
         </SocialLinks>
@@ -660,7 +746,10 @@ const Footer = () => {
 
         <SecurityBadge>
           <ShieldCheck size={14} />
-          Système sécurisé
+
+          <span>
+            Système sécurisé
+          </span>
         </SecurityBadge>
 
       </FooterBottom>
@@ -671,8 +760,10 @@ const Footer = () => {
       ================================================= */}
 
       <BackToTop
+        type="button"
         onClick={scrollToTop}
         aria-label="Retour en haut"
+        title="Retour en haut"
       >
         <ArrowUp size={15} />
       </BackToTop>
@@ -680,5 +771,6 @@ const Footer = () => {
     </FooterContainer>
   );
 };
+
 
 export default Footer;
