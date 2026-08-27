@@ -1,6 +1,15 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, {
+  useMemo,
+  useState,
+  useCallback,
+} from 'react';
+
 import { useNavigate } from 'react-router-dom';
-import styled from 'styled-components';
+
+import styled, {
+  keyframes,
+} from 'styled-components';
+
 import {
   Bell,
   Check,
@@ -20,15 +29,35 @@ import { useNotification } from '../../context/NotificationContext';
 
 
 /* =========================================================
+   ANIMATION
+========================================================= */
+
+const spin = keyframes`
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+`;
+
+
+/* =========================================================
    CONTAINER
 ========================================================= */
 
 const Container = styled.main`
   width: 100%;
   padding: 24px;
+
   background: #ffffff;
+
   border-radius: 14px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.08);
+
   box-sizing: border-box;
 
   @media (max-width: 768px) {
@@ -44,30 +73,45 @@ const Container = styled.main`
 
 const Header = styled.header`
   display: flex;
+
   justify-content: space-between;
   align-items: flex-start;
+
   gap: 20px;
+
   flex-wrap: wrap;
+
   margin-bottom: 24px;
 `;
 
 const HeaderLeft = styled.div`
   display: flex;
+
   flex-direction: column;
+
   gap: 10px;
+
+  min-width: 0;
 `;
 
 const Title = styled.h2`
   display: flex;
+
   align-items: center;
+
   gap: 10px;
+
   margin: 0;
+
   color: #111827;
+
   font-size: 22px;
+
   font-weight: 700;
 
   svg {
     color: #059669;
+    flex-shrink: 0;
   }
 
   @media (max-width: 768px) {
@@ -77,23 +121,39 @@ const Title = styled.h2`
 
 const Subtitle = styled.p`
   margin: 0;
+
   color: #6b7280;
+
   font-size: 14px;
+
+  line-height: 1.5;
 `;
 
 const Statistics = styled.div`
-  display: flex;
+  display: inline-flex;
+
   align-items: center;
-  gap: 8px;
+
+  gap: 7px;
+
   flex-wrap: wrap;
 `;
 
+
+/* =========================================================
+   BADGE
+========================================================= */
+
 const Badge = styled.span`
   display: inline-flex;
+
   align-items: center;
   justify-content: center;
-  padding: 4px 9px;
+
   min-width: 24px;
+
+  padding: 4px 9px;
+
   box-sizing: border-box;
 
   border-radius: 999px;
@@ -105,7 +165,10 @@ const Badge = styled.span`
     $danger ? '#ffffff' : '#4b5563'};
 
   font-size: 12px;
+
   font-weight: 700;
+
+  white-space: nowrap;
 `;
 
 
@@ -115,29 +178,39 @@ const Badge = styled.span`
 
 const Actions = styled.div`
   display: flex;
+
   align-items: center;
+
   justify-content: flex-end;
+
   gap: 10px;
+
   flex-wrap: wrap;
 
   @media (max-width: 768px) {
     width: 100%;
+
     justify-content: stretch;
   }
 `;
 
 const Select = styled.select`
   min-width: 150px;
+
   padding: 10px 12px;
 
   border: 1px solid #d1d5db;
+
   border-radius: 8px;
 
   background: #ffffff;
+
   color: #374151;
 
   font-size: 14px;
+
   outline: none;
+
   cursor: pointer;
 
   transition:
@@ -150,30 +223,44 @@ const Select = styled.select`
 
   &:focus {
     border-color: #059669;
-    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+
+    box-shadow:
+      0 0 0 3px
+      rgba(5, 150, 105, 0.12);
   }
 
   @media (max-width: 768px) {
     flex: 1;
+
     min-width: 0;
   }
 `;
 
+
+/* =========================================================
+   BUTTON
+========================================================= */
+
 const Button = styled.button`
   display: inline-flex;
+
   align-items: center;
   justify-content: center;
+
   gap: 8px;
 
   padding: 10px 13px;
 
   border: 1px solid transparent;
+
   border-radius: 8px;
 
   background: #059669;
+
   color: #ffffff;
 
   font-size: 14px;
+
   font-weight: 600;
 
   cursor: pointer;
@@ -191,8 +278,15 @@ const Button = styled.button`
     transform: translateY(1px);
   }
 
+  &:focus-visible {
+    outline: 2px solid #059669;
+
+    outline-offset: 2px;
+  }
+
   &:disabled {
     opacity: 0.6;
+
     cursor: not-allowed;
   }
 
@@ -203,13 +297,25 @@ const Button = styled.button`
 
 const SecondaryButton = styled(Button)`
   background: #ffffff;
+
   color: #374151;
+
   border-color: #d1d5db;
 
   &:hover:not(:disabled) {
     background: #f9fafb;
+
     border-color: #9ca3af;
   }
+`;
+
+
+/* =========================================================
+   SPINNER
+========================================================= */
+
+const Spinner = styled(RefreshCw)`
+  animation: ${spin} 1s linear infinite;
 `;
 
 
@@ -219,6 +325,7 @@ const SecondaryButton = styled(Button)`
 
 const List = styled.div`
   display: grid;
+
   gap: 12px;
 `;
 
@@ -229,20 +336,28 @@ const List = styled.div`
 
 const Item = styled.article`
   display: flex;
+
   align-items: flex-start;
+
   gap: 14px;
 
   padding: 16px;
 
   border: 1px solid
     ${({ $read }) =>
-      $read ? '#e5e7eb' : '#93c5fd'};
+      $read
+        ? '#e5e7eb'
+        : '#93c5fd'};
 
   border-left: 4px solid
     ${({ $type, $read }) => {
-      if ($read) return '#e5e7eb';
+
+      if ($read) {
+        return '#e5e7eb';
+      }
 
       switch ($type) {
+
         case 'SUCCESS':
           return '#10b981';
 
@@ -262,11 +377,15 @@ const Item = styled.article`
 
   background:
     ${({ $read }) =>
-      $read ? '#ffffff' : '#f8fbff'};
+      $read
+        ? '#ffffff'
+        : '#f8fbff'};
 
   cursor:
     ${({ $clickable }) =>
-      $clickable ? 'pointer' : 'default'};
+      $clickable
+        ? 'pointer'
+        : 'default'};
 
   transition:
     transform 0.15s ease,
@@ -274,23 +393,26 @@ const Item = styled.article`
     border-color 0.2s ease;
 
   &:hover {
-    border-color: #93c5fd;
-
     ${({ $clickable }) =>
       $clickable &&
       `
         transform: translateY(-1px);
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+
+        box-shadow:
+          0 3px 10px
+          rgba(0, 0, 0, 0.06);
       `}
   }
 
   &:focus-visible {
     outline: 2px solid #059669;
+
     outline-offset: 2px;
   }
 
   @media (max-width: 600px) {
     padding: 13px;
+
     gap: 10px;
   }
 `;
@@ -302,9 +424,11 @@ const Item = styled.article`
 
 const TypeIcon = styled.div`
   display: grid;
+
   place-items: center;
 
   width: 42px;
+
   height: 42px;
 
   flex: 0 0 42px;
@@ -312,7 +436,9 @@ const TypeIcon = styled.div`
   border-radius: 50%;
 
   background: ${({ $type }) => {
+
     switch ($type) {
+
       case 'SUCCESS':
         return '#d1fae5';
 
@@ -329,7 +455,9 @@ const TypeIcon = styled.div`
   }};
 
   color: ${({ $type }) => {
+
     switch ($type) {
+
       case 'SUCCESS':
         return '#059669';
 
@@ -347,7 +475,9 @@ const TypeIcon = styled.div`
 
   @media (max-width: 600px) {
     width: 38px;
+
     height: 38px;
+
     flex-basis: 38px;
   }
 `;
@@ -359,13 +489,17 @@ const TypeIcon = styled.div`
 
 const Content = styled.div`
   flex: 1;
+
   min-width: 0;
 `;
 
 const NotificationTitle = styled.h3`
   display: flex;
+
   align-items: center;
+
   flex-wrap: wrap;
+
   gap: 8px;
 
   margin: 0 0 6px;
@@ -376,7 +510,9 @@ const NotificationTitle = styled.h3`
 
   font-weight:
     ${({ $read }) =>
-      $read ? 600 : 700};
+      $read
+        ? 600
+        : 700};
 
   line-height: 1.4;
 `;
@@ -387,6 +523,7 @@ const Message = styled.p`
   color: #4b5563;
 
   font-size: 14px;
+
   line-height: 1.55;
 
   word-break: break-word;
@@ -394,8 +531,11 @@ const Message = styled.p`
 
 const Meta = styled.div`
   display: flex;
+
   align-items: center;
+
   flex-wrap: wrap;
+
   gap: 12px;
 
   margin-top: 9px;
@@ -407,7 +547,9 @@ const Meta = styled.div`
 
 const MetaItem = styled.span`
   display: inline-flex;
+
   align-items: center;
+
   gap: 4px;
 `;
 
@@ -418,7 +560,9 @@ const MetaItem = styled.span`
 
 const ItemActions = styled.div`
   display: flex;
+
   align-items: center;
+
   gap: 4px;
 
   flex-shrink: 0;
@@ -430,12 +574,15 @@ const ItemActions = styled.div`
 
 const IconButton = styled.button`
   display: grid;
+
   place-items: center;
 
   width: 34px;
+
   height: 34px;
 
   border: 0;
+
   border-radius: 7px;
 
   background: transparent;
@@ -454,21 +601,25 @@ const IconButton = styled.button`
 
   &:focus-visible {
     outline: 2px solid #059669;
+
     outline-offset: 2px;
   }
 
   &:disabled {
     opacity: 0.5;
+
     cursor: not-allowed;
   }
 
   &.read:hover {
     color: #059669;
+
     background: #ecfdf5;
   }
 
   &.delete:hover {
     color: #dc2626;
+
     background: #fef2f2;
   }
 `;
@@ -480,20 +631,26 @@ const IconButton = styled.button`
 
 const LinkIndicator = styled.div`
   display: flex;
+
   align-items: center;
 
   color: #9ca3af;
+
+  flex-shrink: 0;
 `;
 
 
 /* =========================================================
-   EMPTY STATE
+   EMPTY
 ========================================================= */
 
 const Empty = styled.section`
   display: flex;
+
   flex-direction: column;
+
   align-items: center;
+
   justify-content: center;
 
   min-height: 280px;
@@ -507,9 +664,11 @@ const Empty = styled.section`
 
 const EmptyIcon = styled.div`
   display: grid;
+
   place-items: center;
 
   width: 72px;
+
   height: 72px;
 
   margin-bottom: 16px;
@@ -537,6 +696,7 @@ const EmptyText = styled.p`
   color: #6b7280;
 
   font-size: 14px;
+
   line-height: 1.5;
 `;
 
@@ -546,17 +706,27 @@ const EmptyText = styled.p`
 ========================================================= */
 
 const ErrorMessage = styled.div`
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 8px;
+
   margin-bottom: 20px;
 
   padding: 12px 14px;
 
   border: 1px solid #fecaca;
+
   border-radius: 8px;
 
   background: #fef2f2;
+
   color: #b91c1c;
 
   font-size: 14px;
+
+  line-height: 1.5;
 `;
 
 
@@ -566,35 +736,33 @@ const ErrorMessage = styled.div`
 
 const LoadingContainer = styled(Container)`
   display: flex;
+
   align-items: center;
+
   justify-content: center;
 
   min-height: 220px;
 
   color: #6b7280;
+
   font-size: 14px;
 `;
 
-const Spinner = styled(RefreshCw)`
-  animation: spin 1s linear infinite;
+const LoadingContent = styled.div`
+  display: flex;
 
-  @keyframes spin {
-    from {
-      transform: rotate(0deg);
-    }
+  align-items: center;
 
-    to {
-      transform: rotate(360deg);
-    }
-  }
+  gap: 10px;
 `;
 
 
 /* =========================================================
-   CONFIGURATION DES TYPES
+   TYPE CONFIGURATION
 ========================================================= */
 
 const TYPE_CONFIG = {
+
   INFO: {
     label: 'Information',
     icon: Info,
@@ -618,15 +786,17 @@ const TYPE_CONFIG = {
 
 
 /* =========================================================
-   FORMAT DATE
+   TIME AGO
 ========================================================= */
 
 const timeAgo = (date) => {
+
   if (!date) {
     return 'Récemment';
   }
 
-  const timestamp = new Date(date).getTime();
+  const timestamp =
+    new Date(date).getTime();
 
   if (Number.isNaN(timestamp)) {
     return 'Récemment';
@@ -676,14 +846,24 @@ const timeAgo = (date) => {
 };
 
 
+/* =========================================================
+   FULL DATE
+========================================================= */
+
 const fullDate = (date) => {
+
   if (!date) {
     return '';
   }
 
-  const parsedDate = new Date(date);
+  const parsedDate =
+    new Date(date);
 
-  if (Number.isNaN(parsedDate.getTime())) {
+  if (
+    Number.isNaN(
+      parsedDate.getTime()
+    )
+  ) {
     return '';
   }
 
@@ -698,206 +878,507 @@ const fullDate = (date) => {
 
 
 /* =========================================================
+   ERROR EXTRACTION
+========================================================= */
+
+const getErrorMessage = (
+  error,
+  fallback
+) => {
+
+  if (!error) {
+    return fallback;
+  }
+
+  if (
+    typeof error === 'string'
+  ) {
+    return error;
+  }
+
+  const responseData =
+    error?.response?.data;
+
+  if (
+    responseData?.detail
+  ) {
+    return responseData.detail;
+  }
+
+  if (
+    responseData?.error
+  ) {
+    return responseData.error;
+  }
+
+  if (
+    responseData?.message
+  ) {
+    return responseData.message;
+  }
+
+  if (error?.message) {
+    return error.message;
+  }
+
+  return fallback;
+};
+
+
+/* =========================================================
    COMPONENT
 ========================================================= */
 
 const NotificationsList = () => {
-  const navigate = useNavigate();
+
+  const navigate =
+    useNavigate();
+
+
+  /* =======================================================
+     CONTEXT
+  ======================================================= */
 
   const {
     notifications = [],
+
     unreadCount = 0,
-    loading,
-    error,
+
+    loading = false,
+
+    error = null,
+
     markAsRead,
+
     markAllAsRead,
+
     deleteNotification,
+
     refreshNotifications,
+
   } = useNotification();
 
-  const [filterType, setFilterType] = useState('');
-  const [filterRead, setFilterRead] = useState('');
-
-  const [processingId, setProcessingId] = useState(null);
-  const [refreshing, setRefreshing] = useState(false);
-
 
   /* =======================================================
-     FILTRAGE
+     LOCAL STATE
   ======================================================= */
 
-  const displayedNotifications = useMemo(() => {
-    return notifications.filter((notification) => {
-      if (
-        filterType &&
-        notification.type !== filterType
-      ) {
-        return false;
-      }
-
-      if (
-        filterRead === 'read' &&
-        !notification.is_read
-      ) {
-        return false;
-      }
-
-      if (
-        filterRead === 'unread' &&
-        notification.is_read
-      ) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [
-    notifications,
+  const [
     filterType,
+    setFilterType,
+  ] = useState('');
+
+  const [
     filterRead,
-  ]);
+    setFilterRead,
+  ] = useState('');
+
+  const [
+    processingId,
+    setProcessingId,
+  ] = useState(null);
+
+  const [
+    processingAll,
+    setProcessingAll,
+  ] = useState(false);
+
+  const [
+    refreshing,
+    setRefreshing,
+  ] = useState(false);
+
+  const [
+    actionError,
+    setActionError,
+  ] = useState(null);
 
 
   /* =======================================================
-     ACTUALISER
+     FILTER
   ======================================================= */
 
-  const handleRefresh = useCallback(async () => {
-    try {
-      setRefreshing(true);
+  const displayedNotifications =
+    useMemo(() => {
 
-      await refreshNotifications();
-    } finally {
-      setRefreshing(false);
-    }
-  }, [refreshNotifications]);
+      return notifications.filter(
+        (notification) => {
+
+          if (
+            filterType &&
+            notification.type !== filterType
+          ) {
+            return false;
+          }
+
+          if (
+            filterRead === 'read' &&
+            !notification.is_read
+          ) {
+            return false;
+          }
+
+          if (
+            filterRead === 'unread' &&
+            notification.is_read
+          ) {
+            return false;
+          }
+
+          return true;
+        }
+      );
+
+    }, [
+      notifications,
+      filterType,
+      filterRead,
+    ]);
 
 
   /* =======================================================
-     OUVRIR NOTIFICATION
+     REFRESH
   ======================================================= */
 
-  const openNotification = useCallback(
-    async (notification) => {
-      if (processingId === notification.id) {
+  const handleRefresh =
+    useCallback(async () => {
+
+      try {
+
+        setActionError(null);
+
+        setRefreshing(true);
+
+        await refreshNotifications();
+
+      } catch (error) {
+
+        setActionError(
+          getErrorMessage(
+            error,
+            "Impossible d'actualiser les notifications."
+          )
+        );
+
+      } finally {
+
+        setRefreshing(false);
+      }
+
+    }, [
+      refreshNotifications,
+    ]);
+
+
+  /* =======================================================
+     OPEN NOTIFICATION
+  ======================================================= */
+
+  const openNotification =
+    useCallback(
+      async (notification) => {
+
+        if (!notification) {
+          return;
+        }
+
+        if (
+          processingId === notification.id
+        ) {
+          return;
+        }
+
+        try {
+
+          setActionError(null);
+
+          setProcessingId(
+            notification.id
+          );
+
+          /*
+           * Marquer comme lue avant
+           * d'ouvrir le lien.
+           */
+
+          if (
+            !notification.is_read
+          ) {
+
+            await markAsRead(
+              notification.id
+            );
+          }
+
+          /*
+           * Navigation interne.
+           */
+
+          if (
+            notification.link
+          ) {
+
+            navigate(
+              notification.link
+            );
+          }
+
+        } catch (error) {
+
+          setActionError(
+            getErrorMessage(
+              error,
+              "Impossible de traiter la notification."
+            )
+          );
+
+        } finally {
+
+          setProcessingId(null);
+        }
+
+      },
+      [
+        markAsRead,
+        navigate,
+        processingId,
+      ]
+    );
+
+
+  /* =======================================================
+     MARK ONE AS READ
+  ======================================================= */
+
+  const handleMarkAsRead =
+    useCallback(
+      async (
+        event,
+        notification
+      ) => {
+
+        event.preventDefault();
+
+        event.stopPropagation();
+
+        if (
+          !notification ||
+          notification.is_read
+        ) {
+          return;
+        }
+
+        if (
+          processingId === notification.id
+        ) {
+          return;
+        }
+
+        try {
+
+          setActionError(null);
+
+          setProcessingId(
+            notification.id
+          );
+
+          await markAsRead(
+            notification.id
+          );
+
+        } catch (error) {
+
+          setActionError(
+            getErrorMessage(
+              error,
+              "Impossible de marquer la notification comme lue."
+            )
+          );
+
+        } finally {
+
+          setProcessingId(null);
+        }
+
+      },
+      [
+        markAsRead,
+        processingId,
+      ]
+    );
+
+
+  /* =======================================================
+     MARK ALL AS READ
+  ======================================================= */
+
+  const handleMarkAllAsRead =
+    useCallback(async () => {
+
+      if (
+        unreadCount <= 0 ||
+        processingAll
+      ) {
         return;
       }
 
       try {
-        setProcessingId(notification.id);
 
-        if (!notification.is_read) {
-          await markAsRead(notification.id);
-        }
+        setActionError(null);
 
-        if (notification.link) {
-          navigate(notification.link);
-        }
+        setProcessingAll(true);
+
+        await markAllAsRead();
+
+      } catch (error) {
+
+        setActionError(
+          getErrorMessage(
+            error,
+            "Impossible de marquer toutes les notifications comme lues."
+          )
+        );
+
       } finally {
-        setProcessingId(null);
+
+        setProcessingAll(false);
       }
-    },
-    [
-      markAsRead,
-      navigate,
-      processingId,
-    ]
-  );
+
+    }, [
+      markAllAsRead,
+      processingAll,
+      unreadCount,
+    ]);
 
 
   /* =======================================================
-     MARQUER COMME LUE
+     DELETE
   ======================================================= */
 
-  const handleMarkAsRead = async (
-    event,
-    notification
-  ) => {
-    event.stopPropagation();
+  const removeNotification =
+    useCallback(
+      async (
+        event,
+        notification
+      ) => {
 
-    if (
-      notification.is_read ||
-      processingId === notification.id
-    ) {
-      return;
-    }
+        event.preventDefault();
 
-    try {
-      setProcessingId(notification.id);
+        event.stopPropagation();
 
-      await markAsRead(notification.id);
-    } finally {
-      setProcessingId(null);
-    }
-  };
+        if (!notification) {
+          return;
+        }
 
+        if (
+          processingId === notification.id
+        ) {
+          return;
+        }
 
-  /* =======================================================
-     SUPPRIMER
-  ======================================================= */
+        const confirmed =
+          window.confirm(
+            `Voulez-vous supprimer la notification "${notification.title}" ?`
+          );
 
-  const removeNotification = async (
-    event,
-    notification
-  ) => {
-    event.stopPropagation();
+        if (!confirmed) {
+          return;
+        }
 
-    if (
-      processingId === notification.id
-    ) {
-      return;
-    }
+        try {
 
-    const confirmed = window.confirm(
-      `Voulez-vous supprimer la notification "${notification.title}" ?`
+          setActionError(null);
+
+          setProcessingId(
+            notification.id
+          );
+
+          /*
+           * DELETE appelle le backend.
+           *
+           * Le backend effectue une
+           * suppression logique :
+           * is_active = False
+           */
+
+          await deleteNotification(
+            notification.id
+          );
+
+        } catch (error) {
+
+          setActionError(
+            getErrorMessage(
+              error,
+              "Impossible de supprimer la notification."
+            )
+          );
+
+        } finally {
+
+          setProcessingId(null);
+        }
+
+      },
+      [
+        deleteNotification,
+        processingId,
+      ]
     );
 
-    if (!confirmed) {
-      return;
-    }
-
-    try {
-      setProcessingId(notification.id);
-
-      await deleteNotification(
-        notification.id
-      );
-    } finally {
-      setProcessingId(null);
-    }
-  };
-
 
   /* =======================================================
-     CLAVIER
+     KEYBOARD
   ======================================================= */
 
-  const handleKeyDown = (
-    event,
-    notification
-  ) => {
-    if (
-      event.key === 'Enter' ||
-      event.key === ' '
-    ) {
-      event.preventDefault();
+  const handleKeyDown =
+    useCallback(
+      (
+        event,
+        notification
+      ) => {
 
-      openNotification(notification);
-    }
-  };
+        if (
+          event.key === 'Enter' ||
+          event.key === ' '
+        ) {
+
+          event.preventDefault();
+
+          openNotification(
+            notification
+          );
+        }
+
+      },
+      [
+        openNotification,
+      ]
+    );
 
 
   /* =======================================================
      LOADING
   ======================================================= */
 
-  if (loading && notifications.length === 0) {
+  if (
+    loading &&
+    notifications.length === 0
+  ) {
+
     return (
       <LoadingContainer>
-        <Spinner size={18} />
-        <span style={{ marginLeft: 10 }}>
-          Chargement des notifications...
-        </span>
+
+        <LoadingContent>
+
+          <Spinner size={18} />
+
+          <span>
+            Chargement des notifications...
+          </span>
+
+        </LoadingContent>
+
       </LoadingContainer>
     );
   }
@@ -910,7 +1391,7 @@ const NotificationsList = () => {
   return (
     <Container>
 
-      {/* ================================================
+      {/* =================================================
           HEADER
       ================================================= */}
 
@@ -919,37 +1400,50 @@ const NotificationsList = () => {
         <HeaderLeft>
 
           <Title>
+
             <Bell size={25} />
 
             Notifications
 
             <Statistics>
+
               <Badge>
                 {notifications.length}
               </Badge>
 
               {unreadCount > 0 && (
+
                 <Badge $danger>
-                  {unreadCount} non lue
-                  {unreadCount > 1 ? 's' : ''}
+
+                  {unreadCount}{' '}
+                  non lue
+                  {unreadCount > 1
+                    ? 's'
+                    : ''}
+
                 </Badge>
+
               )}
+
             </Statistics>
+
           </Title>
 
+
           <Subtitle>
-            Consultez et gérez vos notifications
-            système.
+            Consultez et gérez vos notifications système.
           </Subtitle>
 
         </HeaderLeft>
 
 
-        {/* ============================================
+        {/* =================================================
             ACTIONS
-        ============================================= */}
+        ================================================= */}
 
         <Actions>
+
+          {/* TYPE */}
 
           <Select
             value={filterType}
@@ -960,6 +1454,7 @@ const NotificationsList = () => {
             }
             aria-label="Filtrer par type"
           >
+
             <option value="">
               Tous les types
             </option>
@@ -979,8 +1474,11 @@ const NotificationsList = () => {
             <option value="ERROR">
               Erreur
             </option>
+
           </Select>
 
+
+          {/* READ */}
 
           <Select
             value={filterRead}
@@ -991,6 +1489,7 @@ const NotificationsList = () => {
             }
             aria-label="Filtrer par état"
           >
+
             <option value="">
               Toutes
             </option>
@@ -1002,37 +1501,75 @@ const NotificationsList = () => {
             <option value="read">
               Lues
             </option>
+
           </Select>
 
+
+          {/* REFRESH */}
 
           <SecondaryButton
             type="button"
             onClick={handleRefresh}
-            disabled={refreshing}
+            disabled={
+              refreshing ||
+              processingAll
+            }
             title="Actualiser les notifications"
           >
+
             <RefreshCw
               size={16}
               className={
                 refreshing
                   ? 'spin'
-                  : ''
+                  : undefined
+              }
+              style={
+                refreshing
+                  ? {
+                      animation:
+                        'spin 1s linear infinite',
+                    }
+                  : undefined
               }
             />
 
             Actualiser
+
           </SecondaryButton>
 
 
+          {/* MARK ALL */}
+
           {unreadCount > 0 && (
+
             <Button
               type="button"
-              onClick={markAllAsRead}
+              onClick={
+                handleMarkAllAsRead
+              }
+              disabled={
+                processingAll ||
+                refreshing
+              }
             >
-              <CheckCheck size={16} />
 
-              Tout marquer comme lu
+              {processingAll ? (
+
+                <Spinner size={16} />
+
+              ) : (
+
+                <CheckCheck size={16} />
+
+              )}
+
+              {processingAll
+                ? 'Traitement...'
+                : 'Tout marquer comme lu'}
+
             </Button>
+
           )}
 
         </Actions>
@@ -1040,18 +1577,26 @@ const NotificationsList = () => {
       </Header>
 
 
-      {/* ================================================
-          ERREUR
+      {/* =================================================
+          ERROR
       ================================================= */}
 
-      {error && (
+      {(error || actionError) && (
+
         <ErrorMessage>
-          {error}
+
+          <CircleX size={18} />
+
+          <span>
+            {actionError || error}
+          </span>
+
         </ErrorMessage>
+
       )}
 
 
-      {/* ================================================
+      {/* =================================================
           EMPTY
       ================================================= */}
 
@@ -1060,30 +1605,44 @@ const NotificationsList = () => {
         <Empty>
 
           <EmptyIcon>
+
             {notifications.length === 0 ? (
+
               <Inbox size={34} />
+
             ) : (
+
               <Bell size={34} />
+
             )}
+
           </EmptyIcon>
 
+
           <EmptyTitle>
+
             {notifications.length === 0
               ? 'Aucune notification'
               : 'Aucun résultat'}
+
           </EmptyTitle>
 
+
           <EmptyText>
+
             {notifications.length === 0
+
               ? 'Vous n’avez actuellement aucune notification.'
+
               : 'Aucune notification ne correspond aux filtres sélectionnés.'}
+
           </EmptyText>
 
         </Empty>
 
       ) : (
 
-        /* ================================================
+        /* =================================================
            LIST
         ================================================= */
 
@@ -1095,7 +1654,8 @@ const NotificationsList = () => {
               const config =
                 TYPE_CONFIG[
                   notification.type
-                ] || TYPE_CONFIG.INFO;
+                ] ||
+                TYPE_CONFIG.INFO;
 
               const TypeIconComponent =
                 config.icon;
@@ -1108,9 +1668,18 @@ const NotificationsList = () => {
                 notification.type_display ||
                 config.label;
 
+              const clickable =
+                Boolean(
+                  notification.link
+                );
+
+
               return (
+
                 <Item
-                  key={notification.id}
+                  key={
+                    notification.id
+                  }
 
                   $read={
                     notification.is_read
@@ -1121,64 +1690,78 @@ const NotificationsList = () => {
                   }
 
                   $clickable={
-                    Boolean(
-                      notification.link
-                    )
+                    clickable
                   }
 
                   role={
-                    notification.link
+                    clickable
                       ? 'button'
                       : undefined
                   }
 
                   tabIndex={
-                    notification.link
+                    clickable
                       ? 0
                       : undefined
                   }
 
-                  onClick={() =>
-                    notification.link &&
-                    openNotification(
-                      notification
-                    )
-                  }
+                  onClick={() => {
 
-                  onKeyDown={(event) =>
-                    notification.link &&
-                    handleKeyDown(
-                      event,
-                      notification
-                    )
-                  }
+                    if (
+                      clickable &&
+                      !isProcessing
+                    ) {
+
+                      openNotification(
+                        notification
+                      );
+                    }
+
+                  }}
+
+                  onKeyDown={(event) => {
+
+                    if (
+                      clickable &&
+                      !isProcessing
+                    ) {
+
+                      handleKeyDown(
+                        event,
+                        notification
+                      );
+                    }
+
+                  }}
 
                   aria-label={
-                    notification.link
+                    clickable
                       ? `Ouvrir la notification : ${notification.title}`
                       : undefined
                   }
                 >
 
-                  {/* ==================================
-                     TYPE ICON
-                  =================================== */}
+                  {/* =====================================
+                      ICON
+                  ====================================== */}
 
                   <TypeIcon
                     $type={
                       notification.type
                     }
                   >
+
                     <TypeIconComponent
                       size={20}
                       strokeWidth={2}
                     />
+
                   </TypeIcon>
 
 
-                  {/* ==================================
-                     CONTENT
-                  =================================== */}
+                  {/* =====================================
+                      CONTENT
+                  ====================================== */}
 
                   <Content>
 
@@ -1190,10 +1773,13 @@ const NotificationsList = () => {
 
                       {notification.title}
 
+
                       {!notification.is_read && (
+
                         <Badge>
                           Nouvelle
                         </Badge>
+
                       )}
 
                     </NotificationTitle>
@@ -1211,11 +1797,13 @@ const NotificationsList = () => {
                           notification.created_at
                         )}
                       >
+
                         <Clock size={13} />
 
                         {timeAgo(
                           notification.created_at
                         )}
+
                       </MetaItem>
 
 
@@ -1228,26 +1816,33 @@ const NotificationsList = () => {
                   </Content>
 
 
-                  {/* ==================================
-                     LINK INDICATOR
-                  =================================== */}
+                  {/* =====================================
+                      LINK
+                  ====================================== */}
 
-                  {notification.link && (
+                  {clickable && (
+
                     <LinkIndicator>
+
                       <ChevronRight
                         size={18}
                       />
+
                     </LinkIndicator>
+
                   )}
 
 
-                  {/* ==================================
-                     ACTIONS
-                  =================================== */}
+                  {/* =====================================
+                      ACTIONS
+                  ====================================== */}
 
                   <ItemActions>
 
+                    {/* MARK READ */}
+
                     {!notification.is_read && (
+
                       <IconButton
                         type="button"
                         className="read"
@@ -1263,10 +1858,23 @@ const NotificationsList = () => {
                           )
                         }
                       >
-                        <Check size={17} />
+
+                        {isProcessing ? (
+
+                          <Spinner size={16} />
+
+                        ) : (
+
+                          <Check size={17} />
+
+                        )}
+
                       </IconButton>
+
                     )}
 
+
+                    {/* DELETE */}
 
                     <IconButton
                       type="button"
@@ -1283,12 +1891,23 @@ const NotificationsList = () => {
                         )
                       }
                     >
-                      <Trash2 size={17} />
+
+                      {isProcessing ? (
+
+                        <Spinner size={16} />
+
+                      ) : (
+
+                        <Trash2 size={17} />
+
+                      )}
+
                     </IconButton>
 
                   </ItemActions>
 
                 </Item>
+
               );
             }
           )}

@@ -1,6 +1,14 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+} from 'react';
+
 import { useNavigate } from 'react-router-dom';
-import styled, { keyframes } from 'styled-components';
+
+import styled, {
+  keyframes,
+} from 'styled-components';
 
 import {
   Plus,
@@ -13,13 +21,18 @@ import {
   CheckCircle,
   XCircle,
   RefreshCw,
-  Package,
   ShieldCheck,
 } from 'lucide-react';
 
-import { ApiService, endpoints } from '../../api';
+import {
+  ApiService,
+  endpoints,
+} from '../../api';
+
 import { useAuth } from '../../context/AuthContext';
+
 import { useDebounce } from '../../hooks/useDebounce';
+
 import { toast } from 'react-toastify';
 
 
@@ -52,11 +65,8 @@ const spin = keyframes`
 
 const Container = styled.div`
   background: #ffffff;
-
   padding: 24px;
-
   border-radius: 16px;
-
   border: 1px solid #e5e7eb;
 
   box-shadow:
@@ -78,35 +88,25 @@ const Container = styled.div`
 
 const Header = styled.div`
   display: flex;
-
   justify-content: space-between;
-
   align-items: center;
-
   gap: 20px;
-
   margin-bottom: 24px;
-
   flex-wrap: wrap;
 `;
 
 const TitleGroup = styled.div`
   display: flex;
-
   align-items: center;
-
   gap: 12px;
 `;
 
 const TitleIcon = styled.div`
   width: 44px;
-
   height: 44px;
 
   display: flex;
-
   align-items: center;
-
   justify-content: center;
 
   border-radius: 12px;
@@ -129,46 +129,38 @@ const Title = styled.h2`
   color: #111827;
 
   font-size: 23px;
-
   font-weight: 800;
 
   display: flex;
-
   align-items: center;
-
   gap: 10px;
 `;
 
 const TitleBadge = styled.span`
   min-width: 28px;
-
   height: 24px;
 
   padding: 0 8px;
 
   display: inline-flex;
-
   align-items: center;
-
   justify-content: center;
 
   border-radius: 20px;
 
   background: #f3e8ff;
-
   color: #7c3aed;
 
   font-size: 12px;
-
   font-weight: 700;
 `;
 
 const UserRoleBadge = styled.span`
   display: inline-flex;
-
   align-items: center;
-
   gap: 5px;
+
+  margin-top: 5px;
 
   padding: 5px 9px;
 
@@ -181,7 +173,6 @@ const UserRoleBadge = styled.span`
   color: #64748b;
 
   font-size: 11px;
-
   font-weight: 700;
 `;
 
@@ -192,23 +183,17 @@ const UserRoleBadge = styled.span`
 
 const Actions = styled.div`
   display: flex;
-
   align-items: center;
-
   gap: 9px;
-
   flex-wrap: wrap;
 `;
 
 const SearchBar = styled.div`
   min-width: 250px;
-
   height: 40px;
 
   display: flex;
-
   align-items: center;
-
   gap: 9px;
 
   padding: 0 12px;
@@ -216,14 +201,12 @@ const SearchBar = styled.div`
   border-radius: 9px;
 
   background: #f8fafc;
-
   border: 1px solid #e2e8f0;
 
   transition: all 0.2s ease;
 
   &:focus-within {
     background: #ffffff;
-
     border-color: #8b5cf6;
 
     box-shadow:
@@ -232,7 +215,6 @@ const SearchBar = styled.div`
 
   svg {
     color: #94a3b8;
-
     flex-shrink: 0;
   }
 
@@ -243,11 +225,9 @@ const SearchBar = styled.div`
 
 const SearchInput = styled.input`
   flex: 1;
-
   min-width: 0;
 
   border: none;
-
   outline: none;
 
   background: transparent;
@@ -322,9 +302,7 @@ const Button = styled.button`
   height: 40px;
 
   display: inline-flex;
-
   align-items: center;
-
   justify-content: center;
 
   gap: 7px;
@@ -336,7 +314,6 @@ const Button = styled.button`
   border-radius: 9px;
 
   font-size: 13px;
-
   font-weight: 700;
 
   cursor: pointer;
@@ -364,10 +341,6 @@ const Button = styled.button`
         ? '0 6px 15px rgba(124, 58, 237, 0.25)'
         : '0 4px 10px rgba(15, 23, 42, 0.08)'};
   }
-
-  &:active {
-    transform: translateY(0);
-  }
 `;
 
 
@@ -385,10 +358,9 @@ const TableWrapper = styled.div`
 
 const Table = styled.table`
   width: 100%;
+  min-width: 1000px;
 
   border-collapse: collapse;
-
-  min-width: 1000px;
 `;
 
 const Thead = styled.thead`
@@ -403,7 +375,6 @@ const Th = styled.th`
   color: #64748b;
 
   font-size: 11px;
-
   font-weight: 800;
 
   text-transform: uppercase;
@@ -418,7 +389,6 @@ const Th = styled.th`
 const Tbody = styled.tbody`
   tr {
     border-bottom: 1px solid #f1f5f9;
-
     transition: background 0.2s ease;
   }
 
@@ -443,7 +413,7 @@ const Td = styled.td`
 
 
 // ======================================================
-// INVENTORY INFO
+// INFORMATION
 // ======================================================
 
 const InventoryInfo = styled.div`
@@ -495,7 +465,6 @@ const QuantityCell = styled.div`
 
   .theoretical {
     color: #374151;
-
     font-weight: 650;
   }
 
@@ -526,13 +495,17 @@ const DifferenceBadge = styled.span`
 
   background: ${({ $difference }) => {
     if ($difference > 0) return '#dcfce7';
+
     if ($difference < 0) return '#fee2e2';
+
     return '#f1f5f9';
   }};
 
   color: ${({ $difference }) => {
     if ($difference > 0) return '#15803d';
+
     if ($difference < 0) return '#b91c1c';
+
     return '#64748b';
   }};
 `;
@@ -592,13 +565,11 @@ const ActionButtons = styled.div`
 
 const IconButton = styled.button`
   width: 32px;
-
   height: 32px;
 
   display: flex;
 
   align-items: center;
-
   justify-content: center;
 
   border: 1px solid transparent;
@@ -619,33 +590,25 @@ const IconButton = styled.button`
 
   &.view:hover {
     color: #2563eb;
-
     background: #eff6ff;
-
     border-color: #dbeafe;
   }
 
   &.edit:hover {
     color: #d97706;
-
     background: #fffbeb;
-
     border-color: #fef3c7;
   }
 
   &.delete:hover {
     color: #dc2626;
-
     background: #fef2f2;
-
     border-color: #fee2e2;
   }
 
   &.adjust:hover {
     color: #7c3aed;
-
     background: #f5f3ff;
-
     border-color: #ede9fe;
   }
 `;
@@ -694,7 +657,6 @@ const LoadingState = styled.div`
   flex-direction: column;
 
   align-items: center;
-
   justify-content: center;
 
   min-height: 300px;
@@ -719,7 +681,6 @@ const Pagination = styled.div`
   display: flex;
 
   align-items: center;
-
   justify-content: space-between;
 
   gap: 15px;
@@ -749,7 +710,6 @@ const PageButtons = styled.div`
 
 const PageButton = styled.button`
   min-width: 34px;
-
   height: 34px;
 
   padding: 0 9px;
@@ -831,6 +791,7 @@ const InventoryList = () => {
   const isSuperUser =
     Boolean(user?.is_superuser);
 
+
   const canReadInventory =
     isSuperUser ||
     [
@@ -839,6 +800,7 @@ const InventoryList = () => {
       'RESPONSIBLE',
       'AUDITOR',
     ].includes(role);
+
 
   const canManageInventory =
     isSuperUser ||
@@ -849,16 +811,17 @@ const InventoryList = () => {
 
 
   // ====================================================
-  // FETCH
+  // FETCH INVENTORIES
   // ====================================================
 
   const fetchInventories = useCallback(
     async () => {
 
       if (!canReadInventory) {
+
         setInventories([]);
 
-        setPagination(prev => ({
+        setPagination((prev) => ({
           ...prev,
           total: 0,
         }));
@@ -868,92 +831,163 @@ const InventoryList = () => {
         return;
       }
 
+
       setLoading(true);
+
 
       try {
 
         const params = {
-          search: debouncedSearch,
           page: pagination.page,
-          page_size: pagination.pageSize,
+
+          page_size:
+            pagination.pageSize,
         };
 
 
-        if (filterType) {
-          params.inventory_type = filterType;
+        // ==============================================
+        // RECHERCHE PAR REFERENCE
+        // ==============================================
+
+        if (debouncedSearch.trim()) {
+
+          params.reference =
+            debouncedSearch.trim();
         }
 
+
+        // ==============================================
+        // TYPE
+        // ==============================================
+
+        if (filterType) {
+
+          params.inventory_type =
+            filterType;
+        }
+
+
+        // ==============================================
+        // STATUS
+        // ==============================================
 
         if (filterStatus) {
-          params.status = filterStatus;
+
+          params.status =
+            filterStatus;
         }
 
+
+        // ==============================================
+        // DATE DEBUT
+        // ==============================================
 
         if (startDate) {
-          params.inventory_date_after = startDate;
+
+          params.date_from =
+            startDate;
         }
 
+
+        // ==============================================
+        // DATE FIN
+        // ==============================================
 
         if (endDate) {
-          params.inventory_date_before = endDate;
+
+          params.date_to =
+            endDate;
         }
 
 
-        const data = await ApiService.get(
-          endpoints.INVENTORY_ENDPOINTS.LIST,
-          params
-        );
+        // ==============================================
+        // API
+        // ==============================================
+
+        const data =
+          await ApiService.get(
+            endpoints
+              .INVENTORY_ENDPOINTS
+              .LIST,
+            params
+          );
 
 
-        if (Array.isArray(data)) {
+        // ==============================================
+        // PAGINATION DRF
+        // ==============================================
 
-          setInventories(data);
-
-          setPagination(prev => ({
-            ...prev,
-
-            total: data.length,
-          }));
-
-        } else if (
+        if (
           data &&
           typeof data === 'object' &&
           Array.isArray(data.results)
         ) {
 
-          setInventories(data.results);
+          setInventories(
+            data.results
+          );
 
-          setPagination(prev => ({
+          setPagination((prev) => ({
             ...prev,
 
             total:
-              data.count ??
+              Number(data.count) ||
               data.results.length,
           }));
 
-        } else {
+        }
+
+
+        // ==============================================
+        // RESPONSE ARRAY
+        // ==============================================
+
+        else if (Array.isArray(data)) {
+
+          setInventories(data);
+
+          setPagination((prev) => ({
+            ...prev,
+
+            total: data.length,
+          }));
+
+        }
+
+
+        // ==============================================
+        // RESPONSE INVALIDE
+        // ==============================================
+
+        else {
 
           setInventories([]);
 
-          setPagination(prev => ({
+          setPagination((prev) => ({
             ...prev,
 
             total: 0,
           }));
+
         }
 
       } catch (error) {
 
         console.error(
-          'Error fetching inventories:',
+          'Erreur chargement inventaires:',
           error
         );
 
-        toast.error(
-          'Erreur lors du chargement des inventaires'
-        );
-
         setInventories([]);
+
+        setPagination((prev) => ({
+          ...prev,
+          total: 0,
+        }));
+
+        toast.error(
+          "Erreur lors du chargement des inventaires."
+        );
 
       } finally {
 
@@ -975,8 +1009,23 @@ const InventoryList = () => {
 
 
   useEffect(() => {
+
     fetchInventories();
+
   }, [fetchInventories]);
+
+
+  // ====================================================
+  // RESET PAGE
+  // ====================================================
+
+  const resetPage = () => {
+
+    setPagination((prev) => ({
+      ...prev,
+      page: 1,
+    }));
+  };
 
 
   // ====================================================
@@ -986,6 +1035,7 @@ const InventoryList = () => {
   const handleDelete = async (id) => {
 
     if (!canManageInventory) {
+
       toast.error(
         "Vous n'avez pas la permission."
       );
@@ -994,9 +1044,10 @@ const InventoryList = () => {
     }
 
 
-    const confirmed = window.confirm(
-      'Êtes-vous sûr de vouloir supprimer cet inventaire ?'
-    );
+    const confirmed =
+      window.confirm(
+        'Êtes-vous sûr de vouloir supprimer cet inventaire ?'
+      );
 
 
     if (!confirmed) {
@@ -1007,24 +1058,28 @@ const InventoryList = () => {
     try {
 
       await ApiService.delete(
-        endpoints.INVENTORY_ENDPOINTS.DELETE(id)
+        endpoints
+          .INVENTORY_ENDPOINTS
+          .DELETE(id)
       );
 
+
       toast.success(
-        'Inventaire supprimé avec succès'
+        'Inventaire supprimé avec succès.'
       );
+
 
       fetchInventories();
 
     } catch (error) {
 
       console.error(
-        'Error deleting inventory:',
+        'Erreur suppression:',
         error
       );
 
       toast.error(
-        'Erreur lors de la suppression'
+        "Erreur lors de la suppression de l'inventaire."
       );
     }
   };
@@ -1034,114 +1089,123 @@ const InventoryList = () => {
   // ADJUST STOCK
   // ====================================================
 
-  const handleAdjustStock = async (id) => {
+  const handleAdjustStock =
+    async (id) => {
 
-    if (!canManageInventory) {
+      if (!canManageInventory) {
 
-      toast.error(
-        "Vous n'avez pas la permission."
-      );
+        toast.error(
+          "Vous n'avez pas la permission."
+        );
 
-      return;
-    }
-
-
-    const confirmed = window.confirm(
-      'Voulez-vous ajuster le stock selon cet inventaire ?'
-    );
+        return;
+      }
 
 
-    if (!confirmed) {
-      return;
-    }
+      const confirmed =
+        window.confirm(
+          'Voulez-vous ajuster le stock selon cet inventaire ?'
+        );
 
 
-    try {
+      if (!confirmed) {
+        return;
+      }
 
-      await ApiService.post(
-        endpoints.INVENTORY_ENDPOINTS.ADJUST_STOCK(id)
-      );
 
-      toast.success(
-        'Stock ajusté avec succès'
-      );
+      try {
 
-      fetchInventories();
+        await ApiService.post(
+          endpoints
+            .INVENTORY_ENDPOINTS
+            .ADJUST_STOCK(id)
+        );
 
-    } catch (error) {
 
-      console.error(
-        'Error adjusting stock:',
-        error
-      );
+        toast.success(
+          'Stock ajusté avec succès.'
+        );
 
-      toast.error(
-        "Erreur lors de l'ajustement du stock"
-      );
-    }
-  };
+
+        fetchInventories();
+
+      } catch (error) {
+
+        console.error(
+          'Erreur ajustement stock:',
+          error
+        );
+
+        toast.error(
+          "Erreur lors de l'ajustement du stock."
+        );
+      }
+    };
 
 
   // ====================================================
   // HELPERS
   // ====================================================
 
-  const getDifferenceIcon = (diff) => {
+  const getDifferenceIcon =
+    (difference) => {
 
-    if (diff > 0) {
-      return <CheckCircle size={14} />;
-    }
+      if (difference > 0) {
 
-    if (diff < 0) {
-      return <XCircle size={14} />;
-    }
-
-    return null;
-  };
+        return (
+          <CheckCircle size={14} />
+        );
+      }
 
 
-  const getTypeLabel = (type) => {
+      if (difference < 0) {
 
-    switch (type) {
-
-      case 'FULL':
-        return 'Complet';
-
-      case 'CYCLE':
-        return 'Cyclique';
-
-      case 'SPOT':
-        return 'Ponctuel';
-
-      case 'ANNUAL':
-        return 'Annuel';
-
-      default:
-        return type || '-';
-    }
-  };
+        return (
+          <XCircle size={14} />
+        );
+      }
 
 
-  const getRoleLabel = (role) => {
+      return null;
+    };
 
-    switch (role) {
 
-      case 'ADMIN':
-        return 'Administrateur';
+  const getTypeLabel =
+    (type) => {
 
-      case 'STOREKEEPER':
-        return 'Magasinier';
+      const labels = {
+        FULL: 'Complet',
+        CYCLE: 'Cyclique',
+        SPOT: 'Ponctuel',
+        ANNUAL: 'Annuel',
+      };
 
-      case 'RESPONSIBLE':
-        return 'Responsable';
 
-      case 'AUDITOR':
-        return 'Auditeur';
+      return (
+        labels[type] ||
+        type ||
+        '-'
+      );
+    };
 
-      default:
-        return role || 'Utilisateur';
-    }
-  };
+
+  const getRoleLabel =
+    (role) => {
+
+      const labels = {
+        ADMIN: 'Administrateur',
+        STOREKEEPER: 'Magasinier',
+        RESPONSIBLE: 'Responsable',
+        AUDITOR: 'Auditeur',
+      };
+
+
+      return (
+        labels[role] ||
+        role ||
+        'Utilisateur'
+      );
+    };
 
 
   const totalPages =
@@ -1173,7 +1237,7 @@ const InventoryList = () => {
 
           <p>
             Vous n'avez pas la permission
-            d'accéder à la gestion des inventaires.
+            d'accéder aux inventaires.
           </p>
 
           <Button
@@ -1220,12 +1284,11 @@ const InventoryList = () => {
   // ====================================================
 
   return (
-
     <Container>
 
-      {/* ==================================================
+      {/* ================================================
           HEADER
-      ================================================== */}
+      ================================================ */}
 
       <Header>
 
@@ -1269,7 +1332,8 @@ const InventoryList = () => {
             <Search size={17} />
 
             <SearchInput
-              placeholder="Rechercher par référence..."
+              type="text"
+              placeholder="Référence..."
               value={searchTerm}
               onChange={(e) => {
 
@@ -1277,10 +1341,7 @@ const InventoryList = () => {
                   e.target.value
                 );
 
-                setPagination(prev => ({
-                  ...prev,
-                  page: 1,
-                }));
+                resetPage();
 
               }}
             />
@@ -1298,10 +1359,7 @@ const InventoryList = () => {
                 e.target.value
               );
 
-              setPagination(prev => ({
-                ...prev,
-                page: 1,
-              }));
+              resetPage();
 
             }}
           >
@@ -1339,10 +1397,7 @@ const InventoryList = () => {
                 e.target.value
               );
 
-              setPagination(prev => ({
-                ...prev,
-                page: 1,
-              }));
+              resetPage();
 
             }}
           >
@@ -1362,25 +1417,39 @@ const InventoryList = () => {
           </FilterSelect>
 
 
-          {/* DATE */}
+          {/* DATE FROM */}
 
           <DateInput
             type="date"
             value={startDate}
-            onChange={(e) =>
-              setStartDate(e.target.value)
-            }
             title="Date début"
+            onChange={(e) => {
+
+              setStartDate(
+                e.target.value
+              );
+
+              resetPage();
+
+            }}
           />
 
+
+          {/* DATE TO */}
 
           <DateInput
             type="date"
             value={endDate}
-            onChange={(e) =>
-              setEndDate(e.target.value)
-            }
             title="Date fin"
+            onChange={(e) => {
+
+              setEndDate(
+                e.target.value
+              );
+
+              resetPage();
+
+            }}
           />
 
 
@@ -1391,7 +1460,9 @@ const InventoryList = () => {
             <Button
               $primary
               onClick={() =>
-                navigate('/inventory/new')
+                navigate(
+                  '/inventory/new'
+                )
               }
             >
 
@@ -1408,9 +1479,9 @@ const InventoryList = () => {
       </Header>
 
 
-      {/* ==================================================
+      {/* ================================================
           EMPTY
-      ================================================== */}
+      ================================================ */}
 
       {inventories.length === 0 ? (
 
@@ -1433,7 +1504,7 @@ const InventoryList = () => {
             startDate ||
             endDate
 
-              ? "Aucun résultat pour ces critères."
+              ? 'Aucun résultat pour ces critères.'
 
               : "Aucun inventaire n'a encore été créé."
             }
@@ -1451,7 +1522,9 @@ const InventoryList = () => {
             <Button
               $primary
               onClick={() =>
-                navigate('/inventory/new')
+                navigate(
+                  '/inventory/new'
+                )
               }
             >
 
@@ -1469,9 +1542,9 @@ const InventoryList = () => {
 
         <>
 
-          {/* ==================================================
+          {/* ============================================
               TABLE
-          ================================================== */}
+          ============================================ */}
 
           <TableWrapper>
 
@@ -1511,7 +1584,7 @@ const InventoryList = () => {
 
                   <Th
                     style={{
-                      textAlign: 'right'
+                      textAlign: 'right',
                     }}
                   >
                     Actions
@@ -1525,274 +1598,296 @@ const InventoryList = () => {
               <Tbody>
 
                 {inventories.map(
-                  (inventory) => (
+                  (inventory) => {
 
-                    <tr
-                      key={inventory.id}
-                    >
-
-                      {/* REFERENCE */}
-
-                      <Td>
-
-                        <InventoryInfo>
-
-                          <div className="reference">
-
-                            {inventory.reference ||
-                              `INV-${inventory.id}`}
-
-                          </div>
-
-                          <div className="date">
-
-                            <Calendar size={12} />
-
-                            {inventory.inventory_date
-                              ? new Date(
-                                  inventory.inventory_date
-                                ).toLocaleDateString(
-                                  'fr-FR'
-                                )
-                              : '-'}
-
-                          </div>
-
-                        </InventoryInfo>
-
-                      </Td>
+                    const difference =
+                      Number(
+                        inventory.difference
+                      ) || 0;
 
 
-                      {/* PRODUCT */}
+                    return (
 
-                      <Td>
+                      <tr
+                        key={
+                          inventory.id
+                        }
+                      >
 
-                        <ProductInfo>
+                        {/* REFERENCE */}
 
-                          <div className="name">
+                        <Td>
 
-                            {inventory
-                              .product_detail
-                              ?.name ||
+                          <InventoryInfo>
 
-                              inventory.product_name ||
+                            <div className="reference">
 
-                              '-'}
-
-                          </div>
-
-                          <div className="details">
-
-                            Ref:{' '}
-
-                            {inventory
-                              .product_detail
-                              ?.reference ||
-
-                              inventory
-                                .product_reference ||
-
-                              '-'}
-
-                          </div>
-
-                        </ProductInfo>
-
-                      </Td>
-
-
-                      {/* QUANTITY */}
-
-                      <Td>
-
-                        <QuantityCell>
-
-                          <div className="theoretical">
-
-                            Théorique:{' '}
-
-                            {inventory
-                              .theoretical_quantity ??
-                              0}
-
-                          </div>
-
-                          <div className="physical">
-
-                            Physique:{' '}
-
-                            {inventory
-                              .physical_quantity ??
-                              0}
-
-                          </div>
-
-                        </QuantityCell>
-
-                      </Td>
-
-
-                      {/* DIFFERENCE */}
-
-                      <Td>
-
-                        <DifferenceBadge
-                          $difference={
-                            Number(
-                              inventory.difference
-                            ) || 0
-                          }
-                        >
-
-                          {getDifferenceIcon(
-                            Number(
-                              inventory.difference
-                            ) || 0
-                          )}
-
-                          {(Number(
-                            inventory.difference
-                          ) || 0) > 0
-                            ? '+'
-                            : ''}
-
-                          {inventory.difference ??
-                            0}
-
-                        </DifferenceBadge>
-
-
-                        {inventory.difference !==
-                          0 &&
-                          inventory
-                            .discrepancy_percentage !==
-                            undefined && (
-
-                            <div
-                              style={{
-                                marginTop: 3,
-                                fontSize: 11,
-                                color: '#94a3b8',
-                              }}
-                            >
-
-                              {
-                                inventory
-                                  .discrepancy_percentage
-                              }%
+                              {inventory.reference ||
+                                `INV-${inventory.id}`}
 
                             </div>
 
-                          )}
+                            <div className="date">
 
-                      </Td>
+                              <Calendar
+                                size={12}
+                              />
 
+                              {inventory.inventory_date
 
-                      {/* TYPE */}
+                                ? new Date(
+                                    inventory.inventory_date
+                                  ).toLocaleDateString(
+                                    'fr-FR'
+                                  )
 
-                      <Td>
+                                : '-'
+                              }
 
-                        <span
-                          style={{
-                            fontSize: 12,
-                            fontWeight: 600,
-                            color: '#475569',
-                          }}
-                        >
+                            </div>
 
-                          {getTypeLabel(
-                            inventory.inventory_type
-                          )}
+                          </InventoryInfo>
 
-                        </span>
-
-                      </Td>
+                        </Td>
 
 
-                      {/* STATUS */}
+                        {/* PRODUCT */}
 
-                      <Td>
+                        <Td>
 
-                        <StatusBadge
-                          $status={
-                            inventory.status
-                          }
-                        >
+                          <ProductInfo>
 
-                          {inventory.status ===
-                          'ACTIVE'
+                            <div className="name">
 
-                            ? 'Actif'
+                              {inventory
+                                .product_detail
+                                ?.name ||
 
-                            : 'Inactif'}
+                                inventory
+                                  .product_name ||
 
-                        </StatusBadge>
+                                inventory
+                                  .product
+                                  ?.name ||
 
-                      </Td>
+                                '-'
+                              }
 
-
-                      {/* ADJUSTMENT */}
-
-                      <Td>
-
-                        <AdjustmentBadge
-                          $made={
-                            inventory.adjustment_made
-                          }
-                        >
-
-                          {inventory.adjustment_made
-                            ? '✓ Effectué'
-                            : '⏳ En attente'}
-
-                        </AdjustmentBadge>
-
-                      </Td>
+                            </div>
 
 
-                      {/* ACTIONS */}
+                            <div className="details">
 
-                      <Td>
+                              Ref:{' '}
 
-                        <ActionButtons>
+                              {inventory
+                                .product_detail
+                                ?.reference ||
 
-                          {/* VIEW */}
+                                inventory
+                                  .product_reference ||
 
-                          <IconButton
-                            className="view"
-                            onClick={() =>
-                              navigate(
-                                `/inventory/${inventory.id}`
-                              )
+                                inventory
+                                  .product
+                                  ?.reference ||
+
+                                '-'
+                              }
+
+                            </div>
+
+                          </ProductInfo>
+
+                        </Td>
+
+
+                        {/* QUANTITIES */}
+
+                        <Td>
+
+                          <QuantityCell>
+
+                            <div className="theoretical">
+
+                              Théorique:{' '}
+
+                              {inventory
+                                .theoretical_quantity ??
+                                0}
+
+                            </div>
+
+
+                            <div className="physical">
+
+                              Physique:{' '}
+
+                              {inventory
+                                .physical_quantity ??
+                                0}
+
+                            </div>
+
+                          </QuantityCell>
+
+                        </Td>
+
+
+                        {/* DIFFERENCE */}
+
+                        <Td>
+
+                          <DifferenceBadge
+                            $difference={
+                              difference
                             }
-                            title="Voir les détails"
                           >
 
-                            <Eye size={16} />
+                            {getDifferenceIcon(
+                              difference
+                            )}
 
-                          </IconButton>
+                            {difference > 0
+                              ? '+'
+                              : ''}
+
+                            {difference}
+
+                          </DifferenceBadge>
 
 
-                          {/* MANAGE */}
+                          {difference !== 0 &&
+                            inventory
+                              .discrepancy_percentage !==
+                              undefined && (
 
-                          {canManageInventory && (
+                              <div
+                                style={{
+                                  marginTop: 3,
+                                  fontSize: 11,
+                                  color: '#94a3b8',
+                                }}
+                              >
 
-                            <>
+                                {
+                                  inventory
+                                    .discrepancy_percentage
+                                }%
 
-                              {/* ADJUST */}
+                              </div>
 
-                              {inventory.difference !==
-                                0 &&
-                                !inventory.adjustment_made && (
+                            )}
+
+                        </Td>
+
+
+                        {/* TYPE */}
+
+                        <Td>
+
+                          <span
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 600,
+                              color: '#475569',
+                            }}
+                          >
+
+                            {getTypeLabel(
+                              inventory.inventory_type
+                            )}
+
+                          </span>
+
+                        </Td>
+
+
+                        {/* STATUS */}
+
+                        <Td>
+
+                          <StatusBadge
+                            $status={
+                              inventory.status
+                            }
+                          >
+
+                            {inventory.status ===
+                            'ACTIVE'
+
+                              ? 'Actif'
+
+                              : 'Inactif'}
+
+                          </StatusBadge>
+
+                        </Td>
+
+
+                        {/* ADJUSTMENT */}
+
+                        <Td>
+
+                          <AdjustmentBadge
+                            $made={
+                              Boolean(
+                                inventory.adjustment_made
+                              )
+                            }
+                          >
+
+                            {inventory.adjustment_made
+
+                              ? '✓ Effectué'
+
+                              : '⏳ En attente'
+                            }
+
+                          </AdjustmentBadge>
+
+                        </Td>
+
+
+                        {/* ACTIONS */}
+
+                        <Td>
+
+                          <ActionButtons>
+
+                            {/* VIEW */}
+
+                            <IconButton
+                              className="view"
+                              title="Voir les détails"
+                              onClick={() =>
+                                navigate(
+                                  `/inventory/${inventory.id}`
+                                )
+                              }
+                            >
+
+                              <Eye size={16} />
+
+                            </IconButton>
+
+
+                            {canManageInventory && (
+
+                              <>
+
+                                {/* ADJUST */}
+
+                                {difference !== 0 &&
+                                  !inventory.adjustment_made && (
 
                                   <IconButton
                                     className="adjust"
+                                    title="Ajuster le stock"
                                     onClick={() =>
                                       handleAdjustStock(
                                         inventory.id
                                       )
                                     }
-                                    title="Ajuster le stock"
                                   >
 
                                     <RefreshCw
@@ -1804,50 +1899,56 @@ const InventoryList = () => {
                                 )}
 
 
-                              {/* EDIT */}
+                                {/* EDIT */}
 
-                              <IconButton
-                                className="edit"
-                                onClick={() =>
-                                  navigate(
-                                    `/inventory/${inventory.id}/edit`
-                                  )
-                                }
-                                title="Modifier"
-                              >
+                                <IconButton
+                                  className="edit"
+                                  title="Modifier"
+                                  onClick={() =>
+                                    navigate(
+                                      `/inventory/${inventory.id}/edit`
+                                    )
+                                  }
+                                >
 
-                                <Edit size={16} />
+                                  <Edit
+                                    size={16}
+                                  />
 
-                              </IconButton>
+                                </IconButton>
 
 
-                              {/* DELETE */}
+                                {/* DELETE */}
 
-                              <IconButton
-                                className="delete"
-                                onClick={() =>
-                                  handleDelete(
-                                    inventory.id
-                                  )
-                                }
-                                title="Supprimer"
-                              >
+                                <IconButton
+                                  className="delete"
+                                  title="Supprimer"
+                                  onClick={() =>
+                                    handleDelete(
+                                      inventory.id
+                                    )
+                                  }
+                                >
 
-                                <Trash2 size={16} />
+                                  <Trash2
+                                    size={16}
+                                  />
 
-                              </IconButton>
+                                </IconButton>
 
-                            </>
+                              </>
 
-                          )}
+                            )}
 
-                        </ActionButtons>
+                          </ActionButtons>
 
-                      </Td>
+                        </Td>
 
-                    </tr>
+                      </tr>
 
-                  )
+                    );
+
+                  }
                 )}
 
               </Tbody>
@@ -1857,12 +1958,11 @@ const InventoryList = () => {
           </TableWrapper>
 
 
-          {/* ==================================================
+          {/* ============================================
               PAGINATION
-          ================================================== */}
+          ============================================ */}
 
-          {pagination.total >
-            pagination.pageSize && (
+          {totalPages > 1 && (
 
             <Pagination>
 
@@ -1893,95 +1993,114 @@ const InventoryList = () => {
               <PageButtons>
 
                 <PageButton
-                  onClick={() =>
-                    setPagination(prev => ({
-                      ...prev,
-                      page: prev.page - 1,
-                    }))
-                  }
                   disabled={
                     pagination.page === 1
+                  }
+                  onClick={() =>
+                    setPagination(
+                      (prev) => ({
+                        ...prev,
+                        page:
+                          prev.page - 1,
+                      })
+                    )
                   }
                 >
                   Précédent
                 </PageButton>
 
 
-                {[
-                  ...Array(
-                    Math.min(
-                      totalPages,
-                      5
-                    )
-                  ),
-                ].map((_, i) => {
+                {Array.from(
+                  {
+                    length:
+                      Math.min(
+                        totalPages,
+                        5
+                      ),
+                  },
+                  (_, index) => {
 
-                  let pageNum;
+                    let pageNumber;
 
 
-                  if (totalPages <= 5) {
+                    if (
+                      totalPages <= 5
+                    ) {
 
-                    pageNum = i + 1;
+                      pageNumber =
+                        index + 1;
 
-                  } else if (
-                    pagination.page <= 3
-                  ) {
+                    } else if (
+                      pagination.page <= 3
+                    ) {
 
-                    pageNum = i + 1;
+                      pageNumber =
+                        index + 1;
 
-                  } else if (
-                    pagination.page >=
-                    totalPages - 2
-                  ) {
+                    } else if (
+                      pagination.page >=
+                      totalPages - 2
+                    ) {
 
-                    pageNum =
-                      totalPages - 4 + i;
+                      pageNumber =
+                        totalPages -
+                        4 +
+                        index;
 
-                  } else {
+                    } else {
 
-                    pageNum =
-                      pagination.page -
-                      2 +
-                      i;
+                      pageNumber =
+                        pagination.page -
+                        2 +
+                        index;
+
+                    }
+
+
+                    return (
+
+                      <PageButton
+                        key={
+                          pageNumber
+                        }
+                        $active={
+                          pageNumber ===
+                          pagination.page
+                        }
+                        onClick={() =>
+                          setPagination(
+                            (prev) => ({
+                              ...prev,
+                              page:
+                                pageNumber,
+                            })
+                          )
+                        }
+                      >
+
+                        {pageNumber}
+
+                      </PageButton>
+
+                    );
 
                   }
-
-
-                  return (
-
-                    <PageButton
-                      key={pageNum}
-                      $active={
-                        pageNum ===
-                        pagination.page
-                      }
-                      onClick={() =>
-                        setPagination(prev => ({
-                          ...prev,
-                          page: pageNum,
-                        }))
-                      }
-                    >
-
-                      {pageNum}
-
-                    </PageButton>
-
-                  );
-
-                })}
+                )}
 
 
                 <PageButton
-                  onClick={() =>
-                    setPagination(prev => ({
-                      ...prev,
-                      page: prev.page + 1,
-                    }))
-                  }
                   disabled={
-                    pagination.page ===
+                    pagination.page >=
                     totalPages
+                  }
+                  onClick={() =>
+                    setPagination(
+                      (prev) => ({
+                        ...prev,
+                        page:
+                          prev.page + 1,
+                      })
+                    )
                   }
                 >
                   Suivant

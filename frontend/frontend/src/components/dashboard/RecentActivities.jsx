@@ -472,9 +472,7 @@ const RecentActivities = ({ activities = [] }) => {
               {/* Contenu */}
               <ActivityContent>
 
-                <ActivityDescription>
-                  {activity?.description || 'Activité système'}
-                </ActivityDescription>
+          
 
                 <ActivityMeta>
 

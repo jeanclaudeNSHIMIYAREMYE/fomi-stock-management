@@ -7,8 +7,14 @@ from rest_framework.routers import (
     DefaultRouter,
 )
 
-from .views import InventoryViewSet
+from .views import (
+    InventoryViewSet,
+)
 
+
+# =====================================================
+# ROUTER
+# =====================================================
 
 router = DefaultRouter()
 
@@ -18,9 +24,14 @@ router.register(
     basename="inventory",
 )
 
+
+# =====================================================
+# URL PATTERNS
+# =====================================================
+
 urlpatterns = [
     path(
         "",
-        include(router.urls)
+        include(router.urls),
     ),
 ]

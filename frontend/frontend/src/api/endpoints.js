@@ -185,24 +185,92 @@ export const AUDIT_ENDPOINTS = {
 // ============================================================
 
 export const NOTIFICATION_ENDPOINTS = {
+  // ----------------------------------------------------------
+  // LISTE
+  // GET /api/notifications/
+  // ----------------------------------------------------------
   LIST: '/api/notifications/',
-  DETAIL: (id) => `/api/notifications/${id}/`,
-  CREATE: '/api/notifications/',
-  UPDATE: (id) => `/api/notifications/${id}/`,
-  DELETE: (id) => `/api/notifications/${id}/`,
 
+  // ----------------------------------------------------------
+  // DÉTAIL
+  // GET /api/notifications/:id/
+  // ----------------------------------------------------------
+  DETAIL: (id) =>
+    `/api/notifications/${id}/`,
+
+  // ----------------------------------------------------------
+  // CRÉATION
+  // POST /api/notifications/
+  // ----------------------------------------------------------
+  CREATE: '/api/notifications/',
+
+  // ----------------------------------------------------------
+  // MODIFICATION
+  // PUT /api/notifications/:id/
+  // ----------------------------------------------------------
+  UPDATE: (id) =>
+    `/api/notifications/${id}/`,
+
+  // ----------------------------------------------------------
+  // MODIFICATION PARTIELLE
+  // PATCH /api/notifications/:id/
+  // ----------------------------------------------------------
+  PATCH: (id) =>
+    `/api/notifications/${id}/`,
+
+  // ----------------------------------------------------------
+  // SUPPRESSION LOGIQUE
+  // DELETE /api/notifications/:id/
+  // ----------------------------------------------------------
+  DELETE: (id) =>
+    `/api/notifications/${id}/`,
+
+  // ==========================================================
+  // NOTIFICATIONS DE L'UTILISATEUR
+  // ==========================================================
+
+  // GET /api/notifications/my_notifications/
   MY_NOTIFICATIONS:
     '/api/notifications/my_notifications/',
 
+  // ==========================================================
+  // NOTIFICATIONS NON LUES
+  // ==========================================================
+
+  // GET /api/notifications/unread/
+  UNREAD:
+    '/api/notifications/unread/',
+
+  // ==========================================================
+  // NOMBRE DE NOTIFICATIONS NON LUES
+  // ==========================================================
+
+  // GET /api/notifications/unread_count/
   UNREAD_COUNT:
     '/api/notifications/unread_count/',
 
-  MARK_ALL_READ:
-    '/api/notifications/mark_all_as_read/',
+  // ==========================================================
+  // MARQUER UNE NOTIFICATION COMME LUE
+  // ==========================================================
 
+  // POST /api/notifications/:id/mark_as_read/
   MARK_READ: (id) =>
     `/api/notifications/${id}/mark_as_read/`,
 
+  // ==========================================================
+  // MARQUER TOUTES LES NOTIFICATIONS COMME LUES
+  // ==========================================================
+
+  // POST /api/notifications/mark_all_as_read/
+  MARK_ALL_READ:
+    '/api/notifications/mark_all_as_read/',
+
+  // ==========================================================
+  // PRÉFÉRENCES
+  // ==========================================================
+
+  // GET /api/notifications/preferences/
+  // PATCH /api/notifications/preferences/
   PREFERENCES:
     '/api/notifications/preferences/',
 };
