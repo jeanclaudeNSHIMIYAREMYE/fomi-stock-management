@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
@@ -32,7 +33,7 @@ import { useNotification } from '../../../context/NotificationContext';
 const slideIn = keyframes`
   from {
     opacity: 0;
-    transform: translateX(-15px);
+    transform: translateX(-8px);
   }
 
   to {
@@ -41,17 +42,18 @@ const slideIn = keyframes`
   }
 `;
 
-const pulse = keyframes`
-  0% {
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5);
-  }
-
-  70% {
-    box-shadow: 0 0 0 7px rgba(59, 130, 246, 0);
-  }
-
+const logoGlow = keyframes`
+  0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+    box-shadow:
+      0 0 0 0 rgba(59, 130, 246, 0),
+      0 8px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(59, 130, 246, 0.08),
+      0 10px 30px rgba(59, 130, 246, 0.20);
   }
 `;
 
@@ -62,18 +64,20 @@ const notificationPulse = keyframes`
   }
 
   50% {
-    transform: scale(1.12);
+    transform: scale(1.08);
   }
 `;
 
-const glow = keyframes`
+const ambientGlow = keyframes`
   0%,
   100% {
-    opacity: 0.5;
+    opacity: 0.35;
+    transform: translate(0, 0);
   }
 
   50% {
-    opacity: 1;
+    opacity: 0.55;
+    transform: translate(15px, 10px);
   }
 `;
 
@@ -84,12 +88,10 @@ const glow = keyframes`
 
 const SidebarContainer = styled.nav`
   position: fixed;
-
-  top: 0;
-  left: 0;
+  inset: 0 auto 0 0;
 
   width: ${({ $isOpen }) =>
-    $isOpen ? '270px' : '74px'};
+    $isOpen ? '272px' : '76px'};
 
   height: 100vh;
 
@@ -99,51 +101,99 @@ const SidebarContainer = styled.nav`
   background:
     linear-gradient(
       180deg,
-      #0f172a 0%,
-      #111827 45%,
-      #0b1120 100%
+      #0b1730 0%,
+      #0a1429 48%,
+      #08101f 100%
     );
 
-  color: #e5e7eb;
+  color: #e5edf9;
 
   border-right:
-    1px solid rgba(255, 255, 255, 0.06);
+    1px solid rgba(148, 163, 184, 0.10);
 
   box-shadow:
-    8px 0 30px rgba(0, 0, 0, 0.18);
+    10px 0 35px rgba(2, 6, 23, 0.28);
 
   transition:
-    width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   overflow: hidden;
 
   z-index: 1000;
 
+  isolation: isolate;
+
+  /* Lumière décorative supérieure */
   &::before {
     content: '';
 
     position: absolute;
 
-    top: -120px;
+    top: -180px;
     left: -120px;
 
-    width: 280px;
-    height: 280px;
-
-    background:
-      rgba(59, 130, 246, 0.12);
-
-    filter: blur(70px);
+    width: 330px;
+    height: 330px;
 
     border-radius: 50%;
 
+    background:
+      radial-gradient(
+        circle,
+        rgba(37, 99, 235, 0.22) 0%,
+        rgba(37, 99, 235, 0.06) 42%,
+        transparent 72%
+      );
+
+    filter: blur(10px);
+
     pointer-events: none;
 
+    z-index: -1;
+
     animation:
-      ${glow}
-      5s
+      ${ambientGlow}
+      7s
       ease-in-out
       infinite;
+  }
+
+  /* Lumière décorative basse */
+  &::after {
+    content: '';
+
+    position: absolute;
+
+    right: -160px;
+    bottom: -180px;
+
+    width: 340px;
+    height: 340px;
+
+    border-radius: 50%;
+
+    background:
+      radial-gradient(
+        circle,
+        rgba(14, 165, 233, 0.12) 0%,
+        transparent 68%
+      );
+
+    filter: blur(20px);
+
+    pointer-events: none;
+
+    z-index: -1;
+  }
+
+  @media (max-width: 768px) {
+    width: ${({ $isOpen }) =>
+      $isOpen ? '270px' : '0'};
+
+    border-right: none;
+
+    box-shadow:
+      8px 0 35px rgba(2, 6, 23, 0.35);
   }
 `;
 
@@ -153,31 +203,35 @@ const SidebarContainer = styled.nav`
 // ======================================================
 
 const SidebarHeader = styled.div`
-  min-height: 72px;
+  min-height: 76px;
 
-  padding: 14px 16px;
+  padding: 14px 15px;
 
   display: flex;
 
   align-items: center;
 
   justify-content: ${({ $isOpen }) =>
-    $isOpen
-      ? 'space-between'
-      : 'center'};
+    $isOpen ? 'space-between' : 'center'};
 
-  border-bottom:
-    1px solid
-    rgba(255, 255, 255, 0.07);
+  gap: 10px;
 
   position: relative;
 
+  border-bottom:
+    1px solid rgba(148, 163, 184, 0.10);
+
+  background:
+    rgba(15, 23, 42, 0.42);
+
   z-index: 2;
+
+  flex-shrink: 0;
 `;
 
 
 // ======================================================
-// LOGO CONTAINER
+// LOGO
 // ======================================================
 
 const LogoContainer = styled.div`
@@ -185,52 +239,54 @@ const LogoContainer = styled.div`
 
   align-items: center;
 
-  gap: 11px;
+  gap: 12px;
+
+  min-width: 0;
 
   overflow: hidden;
 `;
 
-
-// ======================================================
-// LOGO FOMI
-// ======================================================
-
 const LogoIcon = styled.div`
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
 
-  flex-shrink: 0;
+  flex: 0 0 44px;
 
   display: flex;
 
   align-items: center;
   justify-content: center;
 
-  border-radius: 11px;
+  border-radius: 12px;
 
-  background: #ffffff;
+  background:
+    linear-gradient(
+      145deg,
+      #ffffff 0%,
+      #eef4ff 100%
+    );
 
   border:
-    1px solid
-    rgba(255, 255, 255, 0.15);
+    1px solid rgba(255, 255, 255, 0.25);
 
   overflow: hidden;
 
-  box-shadow:
-    0 6px 18px
-    rgba(0, 0, 0, 0.25);
+  animation:
+    ${logoGlow}
+    4s
+    ease-in-out
+    infinite;
 
   transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+    transform 0.25s ease;
 
   img {
     width: 100%;
     height: 100%;
 
-    display: block;
-
     object-fit: cover;
+
+    display: block;
 
     transition:
       transform 0.3s ease;
@@ -238,12 +294,8 @@ const LogoIcon = styled.div`
 
   &:hover {
     transform:
-      translateY(-2px)
+      translateY(-1px)
       scale(1.03);
-
-    box-shadow:
-      0 9px 24px
-      rgba(59, 130, 246, 0.30);
 
     img {
       transform: scale(1.06);
@@ -258,11 +310,15 @@ const LogoIcon = styled.div`
 
 const LogoText = styled.div`
   display: ${({ $isOpen }) =>
-    $isOpen ? 'block' : 'none'};
+    $isOpen ? 'flex' : 'none'};
+
+  flex-direction: column;
+
+  min-width: 0;
 
   animation:
     ${slideIn}
-    0.3s
+    0.25s
     ease;
 
   white-space: nowrap;
@@ -270,38 +326,44 @@ const LogoText = styled.div`
   .title {
     font-size: 19px;
 
+    line-height: 1.15;
+
     font-weight: 800;
 
-    letter-spacing: -0.5px;
+    letter-spacing: -0.6px;
 
-    color: white;
+    color: #f8fafc;
+  }
 
-    span {
-      background:
-        linear-gradient(
-          135deg,
-          #60a5fa,
-          #a78bfa
-        );
+  .title span {
+    background:
+      linear-gradient(
+        135deg,
+        #60a5fa 0%,
+        #38bdf8 50%,
+        #818cf8 100%
+      );
 
-      -webkit-background-clip: text;
+    -webkit-background-clip: text;
+    background-clip: text;
 
-      -webkit-text-fill-color: transparent;
-    }
+    -webkit-text-fill-color: transparent;
   }
 
   .subtitle {
-    margin-top: 1px;
+    margin-top: 4px;
+
+    color: #7f91ac;
 
     font-size: 9px;
 
-    color: #64748b;
+    line-height: 1;
+
+    font-weight: 700;
+
+    letter-spacing: 1.2px;
 
     text-transform: uppercase;
-
-    letter-spacing: 1px;
-
-    font-weight: 600;
   }
 `;
 
@@ -314,40 +376,51 @@ const ToggleButton = styled.button`
   width: 32px;
   height: 32px;
 
+  flex: 0 0 32px;
+
   display: flex;
 
   align-items: center;
   justify-content: center;
 
   border:
-    1px solid
-    rgba(255, 255, 255, 0.08);
+    1px solid rgba(148, 163, 184, 0.14);
 
-  border-radius: 8px;
+  border-radius: 9px;
 
   background:
-    rgba(255, 255, 255, 0.04);
+    rgba(255, 255, 255, 0.045);
 
-  color: #94a3b8;
+  color: #8da0ba;
 
   cursor: pointer;
 
-  transition: all 0.25s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
     background:
-      rgba(59, 130, 246, 0.15);
+      rgba(59, 130, 246, 0.13);
 
-    color: #60a5fa;
+    color: #93c5fd;
 
     border-color:
-      rgba(59, 130, 246, 0.25);
+      rgba(96, 165, 250, 0.28);
 
-    transform: scale(1.05);
+    transform: scale(1.04);
   }
 
   &:active {
-    transform: scale(0.95);
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(96, 165, 250, 0.55);
+
+    outline-offset: 2px;
   }
 `;
 
@@ -359,11 +432,13 @@ const ToggleButton = styled.button`
 const NavList = styled.ul`
   list-style: none;
 
-  padding: 14px 9px;
+  padding: 12px 9px 14px;
 
   margin: 0;
 
   flex: 1;
+
+  min-height: 0;
 
   overflow-y: auto;
 
@@ -372,7 +447,7 @@ const NavList = styled.ul`
   scrollbar-width: thin;
 
   scrollbar-color:
-    rgba(96, 165, 250, 0.35)
+    rgba(216, 223, 233, 0.25)
     transparent;
 
   &::-webkit-scrollbar {
@@ -385,50 +460,64 @@ const NavList = styled.ul`
 
   &::-webkit-scrollbar-thumb {
     background:
-      linear-gradient(
-        180deg,
-        #3b82f6,
-        #6366f1
-      );
+      rgba(96, 165, 250, 0.25);
 
     border-radius: 20px;
   }
 
   &::-webkit-scrollbar-thumb:hover {
     background:
-      linear-gradient(
-        180deg,
-        #60a5fa,
-        #8b5cf6
-      );
+      rgba(96, 165, 250, 0.45);
   }
 `;
 
 
 // ======================================================
-// NAV SECTION
+// SECTION TITLE
 // ======================================================
 
 const NavSection = styled.div`
-  padding: 13px 12px 7px;
+  display: ${({ $isOpen }) =>
+    $isOpen ? 'flex' : 'none'};
 
-  font-size: 10px;
+  align-items: center;
 
-  font-weight: 700;
+  min-height: 30px;
 
-  letter-spacing: 1px;
+  padding: 13px 11px 6px;
+
+  color: #64748b;
+
+  font-size: 9.5px;
+
+  line-height: 1;
+
+  font-weight: 800;
+
+  letter-spacing: 1.15px;
 
   text-transform: uppercase;
 
-  color: #475569;
-
-  display: ${({ $isOpen }) =>
-    $isOpen ? 'block' : 'none'};
-
   animation:
     ${slideIn}
-    0.3s
+    0.25s
     ease;
+
+  &::before {
+    content: '';
+
+    width: 3px;
+    height: 3px;
+
+    margin-right: 7px;
+
+    border-radius: 50%;
+
+    background: #3b82f6;
+
+    box-shadow:
+      0 0 8px rgba(59, 130, 246, 0.65);
+  }
 `;
 
 
@@ -437,7 +526,7 @@ const NavSection = styled.div`
 // ======================================================
 
 const NavItem = styled.li`
-  margin: 3px 0;
+  margin: 2px 0;
 `;
 
 
@@ -448,80 +537,76 @@ const NavItem = styled.li`
 const NavLinkStyled = styled(NavLink)`
   position: relative;
 
+  min-height: 45px;
+
+  padding: 9px 12px;
+
   display: flex;
 
   align-items: center;
 
   justify-content: ${({ $isOpen }) =>
-    $isOpen
-      ? 'flex-start'
-      : 'center'};
+    $isOpen ? 'flex-start' : 'center'};
 
   gap: ${({ $isOpen }) =>
-    $isOpen
-      ? '13px'
-      : '0'};
-
-  min-height: 45px;
-
-  padding: 10px 13px;
+    $isOpen ? '12px' : '0'};
 
   border-radius: 10px;
 
-  color: #94a3b8;
+  color:white;
 
   text-decoration: none;
 
-  font-size: 13.5px;
+  font-size: 17px;
 
-  font-weight: 500;
+  font-weight: 550;
 
-  transition:
-    background 0.25s ease,
-    color 0.25s ease,
-    transform 0.25s ease;
+  letter-spacing: -0.05px;
 
   overflow: visible;
 
-  &:hover {
-    background:
-      rgba(255, 255, 255, 0.055);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 
-    color: #f8fafc;
+  &:hover {
+    color: #740606;
+
+    background:
+      yellow;
 
     transform:
-      translateX(
-        ${({ $isOpen }) =>
-          $isOpen ? '3px' : '0'}
-      );
+      ${({ $isOpen }) =>
+        $isOpen ? 'translateX(2px)' : 'none'};
   }
 
   &.active {
-    color: white;
+    color: #f8fbff;
 
     background:
       linear-gradient(
         90deg,
-        rgba(59, 130, 246, 0.25),
-        rgba(99, 102, 241, 0.12)
+        rgba(13, 72, 198, 0.22) 0%,
+        rgba(37, 99, 235, 0.10) 100%
       );
 
     box-shadow:
       inset 0 0 0 1px
-      rgba(96, 165, 250, 0.12);
+      rgba(96, 165, 250, 0.10);
   }
 
+  /* Barre active */
   &.active::before {
     content: '';
 
     position: absolute;
 
     left: 0;
-
     top: 8px;
 
     width: 3px;
-
     height: calc(100% - 16px);
 
     border-radius:
@@ -530,19 +615,52 @@ const NavLinkStyled = styled(NavLink)`
     background:
       linear-gradient(
         180deg,
-        #60a5fa,
-        #818cf8
+        #60a5fa 0%,
+        #38bdf8 100%
       );
 
     box-shadow:
-      0 0 12px
-      rgba(96, 165, 250, 0.7);
+      0 0 12px rgba(59, 130, 246, 0.65);
+  }
+
+  /* Petit reflet */
+  &.active::after {
+    content: '';
+
+    position: absolute;
+
+    top: 1px;
+    left: 12px;
+    right: 12px;
+
+    height: 1px;
+
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        rgba(147, 197, 253, 0.22),
+        transparent
+      );
+
+    opacity: 0.8;
   }
 
   &.active .nav-icon {
     color: #60a5fa;
 
-    transform: scale(1.05);
+    filter:
+      drop-shadow(
+        0 0 5px rgba(59, 130, 246, 0.25)
+      );
+
+    transform: scale(1.04);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(96, 165, 250, 0.5);
+
+    outline-offset: -2px;
   }
 `;
 
@@ -552,58 +670,59 @@ const NavLinkStyled = styled(NavLink)`
 // ======================================================
 
 const NavIcon = styled.span`
-  width: 24px;
+  width: 25px;
+  min-width: 25px;
 
-  min-width: 24px;
-
-  height: 24px;
+  height: 25px;
 
   display: flex;
 
   align-items: center;
-
   justify-content: center;
 
-  color: #64748b;
+  color: #71839d;
 
   transition:
-    color 0.25s ease,
-    transform 0.25s ease;
+    color 0.2s ease,
+    transform 0.2s ease;
 
   ${NavLinkStyled}:hover & {
-    color: #60a5fa;
+    color: #93c5fd;
 
-    transform: scale(1.08);
+    transform: scale(1.06);
   }
 `;
 
 
 // ======================================================
-// NAV LABEL
+// LABEL
 // ======================================================
 
 const NavLabel = styled.span`
   display: ${({ $isOpen }) =>
-    $isOpen
-      ? 'inline'
-      : 'none'};
+    $isOpen ? 'inline' : 'none'};
+
+  min-width: 0;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
 
   white-space: nowrap;
 
   animation:
     ${slideIn}
-    0.25s
+    0.22s
     ease;
 `;
 
 
 // ======================================================
-// BADGE
+// BADGE NOTIFICATION
 // ======================================================
 
 const NavBadge = styled.span`
   min-width: 19px;
-
   height: 19px;
 
   padding: 0 5px;
@@ -611,32 +730,34 @@ const NavBadge = styled.span`
   margin-left: auto;
 
   display: ${({ $isOpen }) =>
-    $isOpen
-      ? 'flex'
-      : 'none'};
+    $isOpen ? 'flex' : 'none'};
 
   align-items: center;
-
   justify-content: center;
 
-  border-radius: 20px;
+  border-radius: 999px;
 
   background:
     linear-gradient(
       135deg,
-      #ef4444,
-      #dc2626
+      #f43f5e,
+      #e11d48
     );
+
+  border:
+    1px solid rgba(255, 255, 255, 0.12);
 
   color: white;
 
-  font-size: 10px;
+  font-size: 9px;
 
-  font-weight: 700;
+  line-height: 1;
+
+  font-weight: 800;
 
   box-shadow:
-    0 3px 10px
-    rgba(239, 68, 68, 0.35);
+    0 3px 12px
+    rgba(225, 29, 72, 0.32);
 
   animation:
     ${notificationPulse}
@@ -653,31 +774,15 @@ const NavBadge = styled.span`
 const Tooltip = styled.div`
   position: absolute;
 
-  left: calc(100% + 12px);
+  left: calc(100% + 13px);
 
   top: 50%;
+
+  padding: 8px 11px;
 
   transform:
     translateY(-50%)
     translateX(-5px);
-
-  padding: 7px 11px;
-
-  background: #1e293b;
-
-  border:
-    1px solid
-    rgba(255, 255, 255, 0.08);
-
-  color: white;
-
-  border-radius: 7px;
-
-  font-size: 12px;
-
-  font-weight: 500;
-
-  white-space: nowrap;
 
   opacity: 0;
 
@@ -685,13 +790,30 @@ const Tooltip = styled.div`
 
   pointer-events: none;
 
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  white-space: nowrap;
+
+  color: #f8fafc;
+
+  background:
+    #111c31;
+
+  border:
+    1px solid rgba(148, 163, 184, 0.16);
+
+  border-radius: 8px;
+
+  font-size: 11.5px;
+
+  font-weight: 600;
 
   box-shadow:
-    0 8px 25px
-    rgba(0, 0, 0, 0.3);
+    0 12px 30px
+    rgba(2, 6, 23, 0.38);
+
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s ease;
 
   z-index: 9999;
 
@@ -704,23 +826,20 @@ const Tooltip = styled.div`
 
     top: 50%;
 
+    width: 9px;
+    height: 9px;
+
     transform:
       translateY(-50%)
       rotate(45deg);
 
-    width: 9px;
-
-    height: 9px;
-
-    background: #1e293b;
+    background: #111c31;
 
     border-left:
-      1px solid
-      rgba(255, 255, 255, 0.08);
+      1px solid rgba(148, 163, 184, 0.16);
 
     border-bottom:
-      1px solid
-      rgba(255, 255, 255, 0.08);
+      1px solid rgba(148, 163, 184, 0.16);
   }
 
   ${NavLinkStyled}:hover & {
@@ -740,14 +859,15 @@ const Tooltip = styled.div`
 // ======================================================
 
 const SidebarFooter = styled.div`
-  padding: 10px 9px 14px;
+  flex-shrink: 0;
+
+  padding: 9px;
 
   border-top:
-    1px solid
-    rgba(255, 255, 255, 0.07);
+    1px solid rgba(148, 163, 184, 0.10);
 
   background:
-    rgba(2, 6, 23, 0.35);
+    rgba(2, 6, 23, 0.30);
 `;
 
 
@@ -756,17 +876,22 @@ const SidebarFooter = styled.div`
 // ======================================================
 
 const LogoutLink = styled(NavLinkStyled)`
-  color: #94a3b8;
+  color: #f1055c;
 
   &:hover {
-    color: #f87171;
+    color: #b1e406;
 
     background:
-      rgba(239, 68, 68, 0.08);
+      rgba(241, 7, 46, 0.08);
   }
 
   &:hover .nav-icon {
-    color: #f87171;
+    color: #fb7185;
+
+    filter:
+      drop-shadow(
+        0 0 5px rgba(238, 9, 47, 0.25)
+      );
   }
 `;
 
@@ -777,23 +902,28 @@ const LogoutLink = styled(NavLinkStyled)`
 
 const Sidebar = ({
   isOpen,
-  toggleSidebar
+  toggleSidebar,
 }) => {
 
   const navigate = useNavigate();
 
   const {
     user,
-    logout
+    logout,
   } = useAuth();
+
+  const {
+    unreadCount,
+  } = useNotification();
+
+
+  // ====================================================
+  // PERMISSION ADMIN
+  // ====================================================
 
   const isAdmin =
     user?.role === 'ADMIN' ||
     user?.is_superuser;
-
-  const {
-    unreadCount
-  } = useNotification();
 
 
   // ====================================================
@@ -802,9 +932,9 @@ const Sidebar = ({
 
   const navSections = [
 
-    // ==================================================
+    // --------------------------------------------------
     // MENU PRINCIPAL
-    // ==================================================
+    // --------------------------------------------------
 
     {
       title: 'Menu principal',
@@ -813,15 +943,15 @@ const Sidebar = ({
         {
           path: '/dashboard',
           icon: LayoutDashboard,
-          label: 'Tableau de bord'
-        }
-      ]
+          label: 'Tableau de bord',
+        },
+      ],
     },
 
 
-    // ==================================================
+    // --------------------------------------------------
     // PRODUITS
-    // ==================================================
+    // --------------------------------------------------
 
     {
       title: 'Gestion des produits',
@@ -830,33 +960,33 @@ const Sidebar = ({
         {
           path: '/products',
           icon: Package,
-          label: 'Produits'
+          label: 'Produits',
         },
 
         {
           path: '/categories',
           icon: Tag,
-          label: 'Catégories'
+          label: 'Catégories',
         },
 
         {
           path: '/units',
           icon: Ruler,
-          label: 'Unités'
+          label: 'Unités',
         },
 
         {
           path: '/suppliers',
           icon: Truck,
-          label: 'Fournisseurs'
-        }
-      ]
+          label: 'Fournisseurs',
+        },
+      ],
     },
 
 
-    // ==================================================
+    // --------------------------------------------------
     // ORGANISATION
-    // ==================================================
+    // --------------------------------------------------
 
     {
       title: 'Organisation',
@@ -865,16 +995,16 @@ const Sidebar = ({
         {
           path: '/departments',
           icon: Building2,
-          label: 'Départements'
-        }
-      ]
+          label: 'Départements',
+        },
+      ],
     },
 
 
-    // ==================================================
+    // --------------------------------------------------
     // ADMINISTRATION
-    // Seulement ADMIN
-    // ==================================================
+    // ADMIN UNIQUEMENT
+    // --------------------------------------------------
 
     ...(isAdmin
       ? [
@@ -885,17 +1015,17 @@ const Sidebar = ({
               {
                 path: '/users',
                 icon: Users,
-                label: 'Utilisateurs'
-              }
-            ]
-          }
+                label: 'Utilisateurs',
+              },
+            ],
+          },
         ]
       : []),
 
 
-    // ==================================================
+    // --------------------------------------------------
     // STOCK
-    // ==================================================
+    // --------------------------------------------------
 
     {
       title: 'Gestion du stock',
@@ -904,27 +1034,27 @@ const Sidebar = ({
         {
           path: '/stock-entries',
           icon: ArrowDownCircle,
-          label: 'Entrées de stock'
+          label: 'Entrées de stock',
         },
 
         {
           path: '/stock-outputs',
           icon: ArrowUpCircle,
-          label: 'Sorties de stock'
+          label: 'Sorties de stock',
         },
 
         {
           path: '/inventory',
           icon: ClipboardList,
-          label: 'Inventaires'
-        }
-      ]
+          label: 'Inventaires',
+        },
+      ],
     },
 
 
-    // ==================================================
-    // RAPPORTS
-    // ==================================================
+    // --------------------------------------------------
+    // ANALYSE
+    // --------------------------------------------------
 
     {
       title: 'Analyse & rapports',
@@ -933,24 +1063,23 @@ const Sidebar = ({
         {
           path: '/audits',
           icon: Activity,
-          label: 'Audits'
+          label: 'Audits',
         },
 
         {
           path: '/reports',
           icon: FileBarChart,
-          label: 'Rapports'
+          label: 'Rapports',
         },
 
         {
           path: '/notifications',
           icon: Bell,
           label: 'Notifications',
-
-          badge: unreadCount
-        }
-      ]
-    }
+          badge: unreadCount,
+        },
+      ],
+    },
   ];
 
 
@@ -959,7 +1088,6 @@ const Sidebar = ({
   // ====================================================
 
   const handleLogout = () => {
-
     logout();
 
     navigate('/login');
@@ -971,9 +1099,9 @@ const Sidebar = ({
   // ====================================================
 
   return (
-
     <SidebarContainer
       $isOpen={isOpen}
+      aria-label="Navigation principale"
     >
 
       {/* =================================================
@@ -986,28 +1114,17 @@ const Sidebar = ({
 
         <LogoContainer>
 
-          {/* =================================================
-              LOGO FOMI
-          ================================================= */}
-
           <LogoIcon>
-
             <img
               src="/fomi.jpg"
               alt="Logo FOMI"
             />
-
           </LogoIcon>
 
-
-          {/* =================================================
-              TEXTE
-          ================================================= */}
 
           <LogoText
             $isOpen={isOpen}
           >
-
             <div className="title">
               <span>FOMI</span>
             </div>
@@ -1015,38 +1132,30 @@ const Sidebar = ({
             <div className="subtitle">
               Gestion de stock
             </div>
-
           </LogoText>
 
         </LogoContainer>
 
 
-        {/* =================================================
-            TOGGLE
-        ================================================= */}
-
         <ToggleButton
+          type="button"
           onClick={toggleSidebar}
           aria-label={
             isOpen
               ? 'Réduire le menu'
               : 'Ouvrir le menu'
           }
-        >
-
-          {isOpen
-            ? (
-              <ChevronLeft
-                size={18}
-              />
-            )
-            : (
-              <ChevronRight
-                size={18}
-              />
-            )
+          title={
+            isOpen
+              ? 'Réduire le menu'
+              : 'Ouvrir le menu'
           }
-
+        >
+          {isOpen ? (
+            <ChevronLeft size={18} />
+          ) : (
+            <ChevronRight size={18} />
+          )}
         </ToggleButton>
 
       </SidebarHeader>
@@ -1058,107 +1167,79 @@ const Sidebar = ({
 
       <NavList>
 
-        {navSections.map(
-          (section) => (
+        {navSections.map((section) => (
+          <React.Fragment
+            key={section.title}
+          >
 
-            <React.Fragment
-              key={section.title}
+            <NavSection
+              $isOpen={isOpen}
             >
-
-              {/* Section */}
-
-              <NavSection
-                $isOpen={isOpen}
-              >
-                {section.title}
-              </NavSection>
+              {section.title}
+            </NavSection>
 
 
-              {/* Items */}
+            {section.items.map((item) => {
 
-              {section.items.map(
-                (item) => {
+              const Icon = item.icon;
 
-                  const Icon =
-                    item.icon;
+              return (
+                <NavItem
+                  key={item.path}
+                >
 
-                  return (
+                  <NavLinkStyled
+                    to={item.path}
+                    $isOpen={isOpen}
+                    title={
+                      !isOpen
+                        ? item.label
+                        : undefined
+                    }
+                  >
 
-                    <NavItem
-                      key={item.path}
+                    <NavIcon
+                      className="nav-icon"
                     >
+                      <Icon
+                        size={19}
+                        strokeWidth={1.9}
+                      />
+                    </NavIcon>
 
-                      <NavLinkStyled
-                        to={item.path}
+
+                    <NavLabel
+                      $isOpen={isOpen}
+                    >
+                      {item.label}
+                    </NavLabel>
+
+
+                    {item.badge > 0 && (
+                      <NavBadge
                         $isOpen={isOpen}
                       >
-
-                        {/* Icon */}
-
-                        <NavIcon
-                          className="nav-icon"
-                        >
-
-                          <Icon
-                            size={19}
-                          />
-
-                        </NavIcon>
+                        {item.badge > 99
+                          ? '99+'
+                          : item.badge}
+                      </NavBadge>
+                    )}
 
 
-                        {/* Label */}
+                    {!isOpen && (
+                      <Tooltip>
+                        {item.label}
+                      </Tooltip>
+                    )}
 
-                        <NavLabel
-                          $isOpen={isOpen}
-                        >
+                  </NavLinkStyled>
 
-                          {item.label}
+                </NavItem>
+              );
+            })}
 
-                        </NavLabel>
-
-
-                        {/* Badge */}
-
-                        {item.badge > 0 && (
-
-                          <NavBadge
-                            $isOpen={isOpen}
-                          >
-
-                            {item.badge > 99
-                              ? '99+'
-                              : item.badge
-                            }
-
-                          </NavBadge>
-
-                        )}
-
-
-                        {/* Tooltip */}
-
-                        {!isOpen && (
-
-                          <Tooltip>
-
-                            {item.label}
-
-                          </Tooltip>
-
-                        )}
-
-                      </NavLinkStyled>
-
-                    </NavItem>
-
-                  );
-                }
-              )}
-
-            </React.Fragment>
-
-          )
-        )}
+          </React.Fragment>
+        ))}
 
       </NavList>
 
@@ -1172,41 +1253,38 @@ const Sidebar = ({
         <LogoutLink
           to="/login"
           $isOpen={isOpen}
-          onClick={(e) => {
-
-            e.preventDefault();
-
+          onClick={(event) => {
+            event.preventDefault();
             handleLogout();
-
           }}
+          title={
+            !isOpen
+              ? 'Déconnexion'
+              : undefined
+          }
         >
 
           <NavIcon
             className="nav-icon"
           >
-
             <LogOut
               size={19}
+              strokeWidth={1.9}
             />
-
           </NavIcon>
 
 
           <NavLabel
             $isOpen={isOpen}
           >
-
             Déconnexion
-
           </NavLabel>
 
 
           {!isOpen && (
-
             <Tooltip>
               Déconnexion
             </Tooltip>
-
           )}
 
         </LogoutLink>
@@ -1219,3 +1297,4 @@ const Sidebar = ({
 
 
 export default Sidebar;
+

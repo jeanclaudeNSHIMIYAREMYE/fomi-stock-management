@@ -31,7 +31,7 @@ const MainContent = styled.main`
 
 const ContentWrapper = styled.div`
   flex: 1;
-  background: white;
+  background:rgba(163, 127, 8, 0.05) ;
   border-radius: 12px;
   padding: 24px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);

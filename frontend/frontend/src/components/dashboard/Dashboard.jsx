@@ -41,7 +41,7 @@ import QuickActions from './QuickActions';
 // ============================================================
 
 const COLORS = {
-  primary: '#4f46e5',
+  primary: '#46e553',
   primaryDark: '#3730a3',
   secondary: '#7c3aed',
 
@@ -313,9 +313,9 @@ const WelcomeMessage = styled.section`
   background:
     linear-gradient(
       135deg,
-      #4f46e5 0%,
-      #6366f1 45%,
-      #7c3aed 100%
+      #0ee115 0%,
+      #f1638b 45%,
+      #edc93a 100%
     );
 
   box-shadow:
@@ -1441,7 +1441,7 @@ const Dashboard = () => {
             </div>
 
             <h2>
-              Bonjour, {userName} 👋
+              Bonjour, {userName}
             </h2>
 
             <p>

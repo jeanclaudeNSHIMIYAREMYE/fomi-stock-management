@@ -734,7 +734,7 @@ const Footer = () => {
           <HeartIcon size={12} />
 
           <span>
-            pour une meilleure gestion.
+        
           </span>
 
           <VersionBadge>

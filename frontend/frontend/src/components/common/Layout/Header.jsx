@@ -107,7 +107,7 @@ const HeaderContainer = styled.header`
   justify-content: space-between;
 
   min-height: 72px;
-  width: 100%;
+  width: 98%;
 
   padding: 10px 18px;
 
